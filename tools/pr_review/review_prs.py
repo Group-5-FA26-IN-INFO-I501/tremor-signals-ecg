@@ -15,7 +15,7 @@ Environment:
     TREMOR_REVIEW_TOKEN   fine-grained token limited to this repo (contents:read, pull requests:read/write,
                           commit statuses:read/write). On macOS it may instead be stored in the Keychain
                           under the service name "tremor-pr-review".
-    LM_BASE_URL           default http://localhost:1234/v1
+    LM_BASE_URL           default http://127.0.0.1:1234/v1
     LM_MODEL              model id as shown by LM Studio (required unless --model)
     MAX_CHARS             diff characters per model call (default 24000)
 """
@@ -210,7 +210,7 @@ def review_pr(token: str, repo: str, pr: dict, args, rules: str) -> str | None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=os.getenv("REVIEW_REPO", "Group-5-FA26-IN-INFO-I501/tremor-signals-ecg"))
-    ap.add_argument("--base-url", default=os.getenv("LM_BASE_URL", "http://localhost:1234/v1"))
+    ap.add_argument("--base-url", default=os.getenv("LM_BASE_URL", "http://127.0.0.1:1234/v1"))
     ap.add_argument("--model", default=os.getenv("LM_MODEL"))
     ap.add_argument("--max-chars", type=int, default=int(os.getenv("MAX_CHARS", DEFAULT_MAX_CHARS)))
     ap.add_argument("--include-drafts", action="store_true")
