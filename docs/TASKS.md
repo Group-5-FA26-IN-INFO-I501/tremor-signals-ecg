@@ -1,0 +1,21 @@
+# Tasks and Ownership
+
+Owner names are placeholders. Update status as work moves.
+
+| # | Task | Suggested role | Status | Depends on |
+|---|---|---|---|---|
+| 1 | Complete PhysioNet credentialing + CITI training | everyone | open | none |
+| 2 | Set up local MySQL and run demo pipeline end to end | technical lead | open | none |
+| 3 | Verify `record_list.csv` columns and fix loader if needed | technical lead | open | 2 |
+| 4 | Literature review: ECG and Parkinson's, tremor frequency, autonomic findings | clinical members | open | none |
+| 5 | Confirm ICD code lists and exclusion rules (clinical review) | pharmacy, dentistry, biology | open | 4 |
+| 6 | Run `init_db`, then `load_full` into `tremor_prod`; check Ext-ICD list-cell format against `parse_code_list` | technical lead | blocked by 1 | 1 |
+| 7 | Add pacemaker and missing-lead exclusions to cohort | technical member | open | 5, 6 |
+| 8 | Tabular feature builder (`tabular.py`) | technical member | open | 6 |
+| 9 | Train/evaluate models (`train.py`, `evaluate.py`) | technical lead | open | 7, 8 |
+| 10 | Table 1 (cohort characteristics) and CONSORT-style flow | health science | open | 7 |
+| 11 | Results interpretation, limitations, ethics section | all | open | 9 |
+| 12 | Final slides and report assembly | all | open | 11 |
+
+## Definition of done (any task)
+Code merged with tests, docs updated, no data in the repo, reviewer approved.

@@ -1,0 +1,34 @@
+# Contributing
+
+## Git workflow
+- `main` is always runnable and tested. Work on branches named `<initials>/<short-topic>`.
+- One concern per PR. Request review from one teammate. The technical lead merges.
+- Commit messages: imperative, short subject, optional body. Example: `Add pacemaker exclusion to cohort`.
+
+## Before opening a PR
+```bash
+export PYTHONPATH=src
+pytest -q
+python -m compileall -q src
+```
+- Update the matching file in `docs/`.
+- Confirm no data, `.env`, or patient identifiers are in the diff (`git diff --stat`, then skim).
+
+## Code style
+- Type hints on public functions, docstrings stating inputs, outputs, and units (Hz, seconds, samples).
+- Parameterized SQL only. No string-built queries with values.
+- No hidden global state; take a connection or path as an argument.
+- Keep notebooks for exploration; move reusable logic to `src/tremor/`.
+
+## Using an LLM on this repo
+1. Point it at `AGENTS.md` and the specific docs for your task.
+2. Never give it real data (see `docs/DATA_GOVERNANCE.md`).
+3. Ask it to write tests first or alongside code; run them yourself.
+4. You are responsible for every line you commit. Read and understand the diff.
+5. Prompt starter: "Read AGENTS.md and docs/ARCHITECTURE.md. Task: <task>. Do not use real patient data. Add tests."
+
+## Issue and task hygiene
+Track work in `docs/TASKS.md` or the repo issue tracker. Mark owner, status, and blockers.
+
+## Pull requests
+See `docs/PR_REVIEW.md`. Every PR gets automated checks on GitHub, an advisory local-model review, and a human approval before merge.

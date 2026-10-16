@@ -1,0 +1,27 @@
+name: pr-check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Compile check
+        run: python -m compileall -q src tools
+      - name: No data or secrets in this PR
+        run: python tools/check_no_data.py --base origin/${{ github.base_ref }}
+      - name: Unit tests (synthetic data only, no database)
+        run: pytest -q

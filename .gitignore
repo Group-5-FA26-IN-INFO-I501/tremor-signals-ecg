@@ -1,0 +1,11 @@
+.env
+data/
+*.csv
+*.csv.gz
+*.dat
+*.hea
+*.zip
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/

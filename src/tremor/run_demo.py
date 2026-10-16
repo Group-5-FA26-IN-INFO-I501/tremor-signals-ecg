@@ -1,0 +1,55 @@
+"""End-to-end demo: cohort rows from MySQL -> waveform features -> tremor_features table.
+
+    python -m tremor.run_demo --limit 20
+    python -m tremor.run_demo --limit 20 --all-ecgs      # ignore cohort, use any demo ECGs
+
+The ECG demo waveforms are open, so wfdb streams them from PhysioNet (needs internet).
+Note the 100-patient demo rarely has Parkinson's cases; --all-ecgs is for testing the
+signal code only. Real results need the full MIMIC-IV-ECG + Ext-ICD data.
+"""
+from __future__ import annotations
+
+import argparse
+import posixpath
+
+import pandas as pd
+
+from tremor.db import fetch_df, get_conn, insert_df, resolve_env
+from tremor.features import record_features
+
+PN_DIRS = {"demo": "mimic-iv-ecg-demo/0.1", "prod": "mimic-iv-ecg/1.0"}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=20)
+    ap.add_argument("--all-ecgs", action="store_true")
+    ap.add_argument("--env", choices=["demo", "prod"], default=None)
+    a = ap.parse_args()
+
+    env = resolve_env(a.env)
+    with get_conn(env) as conn:
+        if a.all_ecgs:
+            recs = fetch_df(conn, "SELECT study_id, path FROM ecg_records LIMIT %s", (a.limit,))
+        else:
+            recs = fetch_df(
+                conn,
+                "SELECT c.study_id, e.path FROM cohort c JOIN ecg_records e USING (study_id) LIMIT %s",
+                (a.limit,),
+            )
+        if recs.empty:
+            print("No records to process (cohort empty? try --all-ecgs).")
+            return
+        rows = []
+        for r in recs.itertuples():
+            # path like 'files/p1000/p10000032/s40689238/40689238'
+            d, name = posixpath.split(r.path)
+            feats = record_features(name, pn_dir=f"{PN_DIRS[env]}/{d}")
+            for lead, f in feats.items():
+                rows.append({"study_id": r.study_id, "lead": lead, **f})
+        df = pd.DataFrame(rows)
+        print(insert_df(conn, "tremor_features", df), "feature rows written")
+
+
+if __name__ == "__main__":
+    main()
