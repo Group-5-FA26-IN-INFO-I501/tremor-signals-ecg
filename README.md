@@ -28,6 +28,7 @@ credentialed people can touch `tremor_prod`.
 ## Run
 ```bash
 python -m tremor.init_db --env both          # create both databases + identical tables
+python -m tremor.bootstrap                   # one command: check, init, demo load, cohort, summary (see docs/BOOTSTRAP.md)
 python -m tremor.download                    # demo files with SHA256 check
 python -m tremor.load_demo                   # demo CSVs -> tremor_demo
 python -m tremor.cohort --env demo           # may be empty on the 100-patient demo
@@ -43,7 +44,7 @@ pytest                                       # offline unit tests
 
 ## Layout
 - `sql/schema.sql` tables (patients, admissions, diagnoses_icd, ecg_records, cohort, tremor_features)
-- `src/tremor/db.py` mysql-connector helper; `download.py`; `load_demo.py`; `cohort.py`; `features.py`; `run_demo.py`
+- `src/tremor/db.py` mysql-connector helper; `bootstrap.py`; `download.py`; `load_demo.py`; `cohort.py`; `features.py`; `run_demo.py`
 - `tests/` signal and matching tests using synthetic signals (no data needed)
 
 ## Data rules

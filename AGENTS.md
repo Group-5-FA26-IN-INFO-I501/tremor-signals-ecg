@@ -28,12 +28,14 @@ Python 3.11+, MySQL 8, `mysql-connector-python`, pandas, numpy, scipy, wfdb, sci
 | Git and review workflow | `docs/CONTRIBUTING.md` |
 | Plain-language terms | `docs/GLOSSARY.md` |
 | Who does what, what is open | `docs/TASKS.md` |
+| Server setup and data loading | `docs/BOOTSTRAP.md`, `notebooks/00_setup.ipynb` |
 | PR checks, branch protection, local reviewer | `docs/PR_REVIEW.md`, `tools/pr_review/README.md` |
 
 ## Commands
 ```bash
 export PYTHONPATH=src
 pytest                                  # offline tests, no data needed
+python -m tremor.bootstrap              # automated setup, see docs/BOOTSTRAP.md
 python -m tremor.download               # demo data (needs internet)
 python -m tremor.load_demo              # schema + CSVs into MySQL
 python -m tremor.cohort                 # build cohort table

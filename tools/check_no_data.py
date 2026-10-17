@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -49,6 +50,25 @@ def scan_added_lines(diff_text: str) -> list[str]:
     return problems
 
 
+def notebook_has_outputs(text: str) -> bool:
+    """True if a notebook (JSON text) holds cell outputs or execution counts.
+
+    Outputs can contain query results, so committed notebooks must be saved with outputs cleared.
+    Unparseable notebooks are treated as unsafe.
+    """
+    try:
+        nb = json.loads(text)
+    except ValueError:
+        return True
+    cells = nb.get("cells", [])
+    if not cells and "worksheets" in nb:  # old nbformat 3
+        cells = [c for w in nb["worksheets"] for c in w.get("cells", [])]
+    for c in cells:
+        if c.get("outputs") or c.get("execution_count") or c.get("prompt_number"):
+            return True
+    return False
+
+
 def _git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
 
@@ -66,6 +86,14 @@ def main() -> int:
             continue
         if size > MAX_BYTES:
             problems.append(f"{n}: {size} bytes exceeds the {MAX_BYTES} byte limit")
+    for n in names:
+        if n.endswith(".ipynb"):
+            try:
+                text = _git("show", f"HEAD:{n}")
+            except subprocess.CalledProcessError:
+                continue
+            if notebook_has_outputs(text):
+                problems.append(f"{n}: notebook has saved outputs; clear them (Kernel > Restart & Clear Output) before committing")
     problems += scan_added_lines(_git("diff", "-U0", f"{a.base}...HEAD"))
     if problems:
         print("This PR must not be merged as is:")
