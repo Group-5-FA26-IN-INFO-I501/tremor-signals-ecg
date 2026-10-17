@@ -124,3 +124,70 @@ def test_scan_skips_comment_lines():
     )
     problems = scan_added_lines(diff)
     assert len(problems) == 1 and ".env.example" in problems[0]
+
+
+# ---------- qwen_task repair loop ----------
+from qwen_task import (brief_test_files, build_repair_prompt, frozen_tests, pick_python, pytest_available, repair_loop,
+                       run_tests, trim_report)
+
+
+def test_test_paths_and_frozen_tests():
+    meta = {"writes": ["src/tremor/x.py", "tests/test_x.py"], "tests": ["tests/test_spec.py"]}
+    assert brief_test_files(meta) == ["tests/test_x.py", "tests/test_spec.py"]
+    assert frozen_tests(meta) == ["tests/test_spec.py"]
+    assert brief_test_files({"writes": ["src/tremor/x.py"]}) == []
+
+
+def test_repair_prompt_protects_human_tests_and_trims_long_reports():
+    msg = build_repair_prompt("FAILED test_a", ["tests/test_spec.py"])
+    assert "FAILED test_a" in msg and "do not edit them: tests/test_spec.py" in msg
+    assert "never weaken" in msg
+    long = "x" * 20000 + "TAIL"
+    assert trim_report(long).endswith("TAIL") and len(trim_report(long)) < 7000
+
+
+def test_repair_loop_stops_when_fixed_or_out_of_rounds():
+    state = {"n": 0}
+
+    def check():  # fails twice, then passes
+        return (state["n"] >= 2, f"report{state['n']}")
+
+    applied = []
+    ok, _, used = repair_loop(5, check, lambda r: {"f.py": r}, lambda fixes: (applied.append(fixes), state.update(n=state["n"] + 1)))
+    assert ok and used == 2 and applied == [{"f.py": "report0"}, {"f.py": "report1"}]
+    ok, _, used = repair_loop(1, lambda: (False, "r"), lambda r: {"f.py": "x"}, lambda f: None)
+    assert not ok and used == 1
+    ok, _, used = repair_loop(3, lambda: (False, "r"), lambda r: {}, lambda f: None)  # empty reply ends the loop
+    assert not ok and used == 1
+    assert repair_loop(3, lambda: (True, ""), lambda r: {"f.py": "x"}, lambda f: None) == (True, "", 0)
+
+
+def test_run_tests_reports_pass_and_fail(tmp_path):
+    (tmp_path / "test_ok.py").write_text("def test_a():\n    assert 1 + 1 == 2\n")
+    (tmp_path / "test_bad.py").write_text("def test_b():\n    assert undefined_name == 1\n")
+    ok, _ = run_tests(["test_ok.py"], root=tmp_path)
+    assert ok
+    ok, report = run_tests(["test_bad.py"], root=tmp_path)
+    assert not ok and "NameError" in report
+
+
+def test_pick_python_prefers_env_then_venv(tmp_path, monkeypatch):
+    monkeypatch.delenv("QWEN_PYTHON", raising=False)
+    assert pick_python(tmp_path) == __import__("sys").executable
+    (tmp_path / ".venv" / "bin").mkdir(parents=True)
+    (tmp_path / ".venv" / "bin" / "python").write_text("")
+    assert pick_python(tmp_path) == str(tmp_path / ".venv" / "bin" / "python")
+    monkeypatch.setenv("QWEN_PYTHON", "/x/python")
+    assert pick_python(tmp_path) == "/x/python"
+
+
+def test_pytest_available_true_here_false_for_missing_interpreter():
+    assert pytest_available(__import__("sys").executable)
+    assert not pytest_available("/nonexistent/python")
+
+
+def test_pytest_available_false_for_python_without_pytest(tmp_path):
+    fake = tmp_path / "py"
+    fake.write_text("#!/bin/sh\nexit 1\n")
+    fake.chmod(0o755)
+    assert not pytest_available(str(fake))

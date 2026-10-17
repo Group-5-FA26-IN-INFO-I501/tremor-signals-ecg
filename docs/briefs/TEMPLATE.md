@@ -2,6 +2,7 @@
 title: Short name of the task
 context: AGENTS.md, src/tremor/db.py
 writes: src/tremor/<module>.py, tests/test_<module>.py
+# tests: tests/test_<module>_spec.py   (optional: existing tests the model must pass without editing; use with --repair)
 ---
 # Task
 One paragraph: what to build and why.
