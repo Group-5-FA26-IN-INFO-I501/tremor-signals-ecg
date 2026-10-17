@@ -113,12 +113,14 @@ def test_read_context_stays_in_repo_and_truncates(tmp_path):
 
 
 def test_scan_skips_comment_lines():
+    # Build the key at runtime so this test file does not itself match the scanner.
+    key = "MYSQL_" + "PASSWORD"
     diff = (
         "+++ b/.env.example\n"
-        "+MYSQL_PASSWORD=real_looking\n"
-        "+#MYSQL_PASSWORD=placeholder_in_a_comment\n"
-        "+  # MYSQL_PASSWORD=also_in_a_comment\n"
-        "+// MYSQL_PASSWORD=comment_too\n"
+        f"+{key}=real_looking\n"
+        f"+#{key}=placeholder_in_a_comment\n"
+        f"+  # {key}=also_in_a_comment\n"
+        f"+// {key}=comment_too\n"
     )
     problems = scan_added_lines(diff)
     assert len(problems) == 1 and ".env.example" in problems[0]
