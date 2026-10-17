@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from tremor.db import ROOT, get_conn, insert_df, run_sql_file
+from tremor.db import ROOT, get_conn, insert_df, run_sql_file, tbl
 from tremor.download import DATA_DIR
 
 CLIN = DATA_DIR / "mimic-iv-demo" / "hosp"
@@ -29,11 +29,11 @@ def load_ecg_records(path=ECG / "record_list.csv") -> pd.DataFrame:
 def main() -> None:
     # Demo CSVs always go into the DEMO database.
     with get_conn("demo") as conn:
-        run_sql_file(conn, ROOT / "sql" / "schema.sql")
+        run_sql_file(conn, ROOT / "sql" / "schema.sql", "demo")
         for table, (path, cols) in SPEC.items():
             df = pd.read_csv(path, usecols=cols)[cols]
-            print(table, insert_df(conn, table, df), "rows")
-        print("ecg_records", insert_df(conn, "ecg_records", load_ecg_records()), "rows")
+            print(table, insert_df(conn, tbl(table, "demo"), df), "rows")
+        print("ecg_records", insert_df(conn, tbl("ecg_records", "demo"), load_ecg_records()), "rows")
 
 
 if __name__ == "__main__":

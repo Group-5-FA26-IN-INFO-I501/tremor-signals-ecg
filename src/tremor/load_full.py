@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from tremor.db import fetch_df, get_conn, insert_df
+from tremor.db import fetch_df, get_conn, insert_df, tbl
 from tremor.download import DATA_DIR
 
 ECG_DIR = DATA_DIR / "mimic-iv-ecg"
@@ -79,13 +79,13 @@ def _table_columns(conn, table: str) -> list[str]:
 
 def load_records(conn) -> None:
     df = pd.read_csv(ECG_DIR / "record_list.csv", parse_dates=["ecg_time"])
-    cols = _table_columns(conn, "ecg_records")
-    n = insert_df(conn, "ecg_records", df[[c for c in cols if c in df.columns]])
+    cols = _table_columns(conn, tbl("ecg_records", "prod"))
+    n = insert_df(conn, tbl("ecg_records", "prod"), df[[c for c in cols if c in df.columns]])
     print("ecg_records", n, "rows")
 
 
 def load_machine(conn) -> None:
-    cols = _table_columns(conn, "machine_measurements")
+    cols = _table_columns(conn, tbl("machine_measurements", "prod"))
     total = 0
     for chunk in pd.read_csv(ECG_DIR / "machine_measurements.csv", chunksize=CHUNK, low_memory=False):
         keep = [c for c in cols if c in chunk.columns]
@@ -95,7 +95,7 @@ def load_machine(conn) -> None:
                 print("machine_measurements: columns not in CSV, left NULL:", missing)
         if "ecg_time" in chunk.columns:
             chunk["ecg_time"] = pd.to_datetime(chunk["ecg_time"], errors="coerce")
-        total += insert_df(conn, "machine_measurements", chunk[keep])
+        total += insert_df(conn, tbl("machine_measurements", "prod"), chunk[keep])
     print("machine_measurements", total, "rows")
 
 
@@ -113,9 +113,9 @@ def load_context_and_diagnosis(conn, which: set[str]) -> None:
             for c in ("ecg_taken_in_ed", "ecg_taken_in_hosp", "ecg_taken_in_ed_or_hosp"):
                 if c in ctx.columns:
                     ctx[c] = ctx[c].astype("Int64")
-            ctx_total += insert_df(conn, "ecg_context", ctx)
+            ctx_total += insert_df(conn, tbl("ecg_context", "prod"), ctx)
         if "diagnosis" in which:
-            diag_total += insert_df(conn, "ecg_diagnosis", explode_diagnoses(chunk))
+            diag_total += insert_df(conn, tbl("ecg_diagnosis", "prod"), explode_diagnoses(chunk))
         print(f"  ... context {ctx_total}, diagnosis {diag_total}", end="\r")
     print(f"\necg_context {ctx_total} rows, ecg_diagnosis {diag_total} rows")
 

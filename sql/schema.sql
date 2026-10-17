@@ -1,8 +1,8 @@
--- Demo schema: MIMIC-IV Clinical Demo v2.2 (subset of columns) + MIMIC-IV-ECG Demo v0.1.
+-- Schema (table names in braces are placeholders filled in by tremor.db.run_sql_file). Demo schema: MIMIC-IV Clinical Demo v2.2 (subset of columns) + MIMIC-IV-ECG Demo v0.1.
 -- For the full project, add machine_measurements and ecg_diagnosis (from the credentialed
 -- MIMIC-IV-ECG-Ext-ICD table, with its diagnosis list split one code per row).
 
-CREATE TABLE IF NOT EXISTS patients (
+CREATE TABLE IF NOT EXISTS {patients} (
   subject_id        INT PRIMARY KEY,
   gender            CHAR(1),
   anchor_age        INT,
@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS patients (
   dod               DATE NULL
 );
 
-CREATE TABLE IF NOT EXISTS admissions (
+CREATE TABLE IF NOT EXISTS {admissions} (
   hadm_id        INT PRIMARY KEY,
   subject_id     INT NOT NULL,
   admittime      DATETIME,
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS admissions (
   INDEX idx_adm_subject (subject_id)
 );
 
-CREATE TABLE IF NOT EXISTS diagnoses_icd (
+CREATE TABLE IF NOT EXISTS {diagnoses_icd} (
   subject_id  INT NOT NULL,
   hadm_id     INT NOT NULL,
   seq_num     INT NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS diagnoses_icd (
   INDEX idx_dx_subject (subject_id)
 );
 
-CREATE TABLE IF NOT EXISTS ecg_records (
+CREATE TABLE IF NOT EXISTS {ecg_records} (
   study_id   INT PRIMARY KEY,
   subject_id INT NOT NULL,
   file_name  VARCHAR(40),
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS ecg_records (
 );
 
 -- Output of cohort.py
-CREATE TABLE IF NOT EXISTS cohort (
+CREATE TABLE IF NOT EXISTS {cohort} (
   subject_id INT PRIMARY KEY,
   study_id   INT NOT NULL,
   label      TINYINT NOT NULL,        -- 1 = Parkinson's, 0 = matched control
@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS cohort (
 );
 
 -- Output of run_demo.py
-CREATE TABLE IF NOT EXISTS tremor_features (
+CREATE TABLE IF NOT EXISTS {tremor_features} (
   study_id INT NOT NULL,
   lead     VARCHAR(4) NOT NULL,
   band_power DOUBLE,

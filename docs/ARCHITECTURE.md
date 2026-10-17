@@ -2,7 +2,7 @@
 
 ## Goals
 - Reproducible path from raw PhysioNet files to a labeled feature table and model results.
-- Each credentialed team member runs everything on their own machine and their own MySQL copy.
+- Runs on the course Jupyter hub against MySQL on the same host (one shared group database, personal logins), or on a member's own machine.
 - Demo mode (open data) and full mode (credentialed data) share the same code where possible.
 
 ## Layers
@@ -53,17 +53,19 @@ flowchart TB
 ```
 
 ## Environments
-One MySQL server, two databases with identical tables: `tremor_demo` (open demo data, whole team) and
-`tremor_prod` (full data including credentialed Ext-ICD tables, credentialed members only). `db.get_conn(env)`
+Two environments with identical tables. On the course hub they share one database and tables carry a `demo_` / `prod_` name prefix (no prefix when each has its own database; see `docs/DB_CONNECTION.md`): `demo` (open demo data, whole team) and
+`prod` (full data including credentialed Ext-ICD tables, credentialed members only). `db.get_conn(env)`
 chooses the database; every script takes `--env demo|prod`. Prod cohort queries read `ecg_diagnosis` and
 `ecg_context`; demo cohort queries read `diagnoses_icd` and `patients`.
 
 ## Modules (`src/tremor/`)
 | Module | Responsibility | Touches DB | Touches network |
 |---|---|---|---|
-| `db.py` | Connection from `.env`, `run_sql_file`, `fetch_df`, `insert_df` (INSERT IGNORE, chunked) | yes | no |
+| `db.py` | Connection settings from env/`.env` or the class credentials file, table prefixes (`tbl`, `render`), `get_conn`, `query`, `run_sql_file`, `fetch_df`, `insert_df` (INSERT IGNORE, chunked) | yes | no |
+| `dbinfo.py` | Connection diagnosis: settings source, user, visible databases, grants (no secrets), tables | yes | no |
+| `bootstrap.py` | Idempotent setup steps: check, init, demo, prod, cohort, summary (script and `notebooks/00_setup.ipynb`) | yes | demo download only |
 | `download.py` | Download demo files, SHA256 check against `SHA256SUMS.txt` | no | yes |
-| `init_db.py` | Create `tremor_demo` and `tremor_prod`, apply identical schema | yes | no |
+| `init_db.py` | Create the databases if missing and apply the identical schema for each environment | yes | no |
 | `load_full.py` | Load record_list, machine_measurements, Ext-ICD (context + exploded diagnoses) into prod | yes | no |
 | `load_demo.py` | Apply `sql/schema.sql`, load CSVs | yes | no |
 | `cohort.py` | Find cases, exclude confounders, match controls (sex, age within 5 y, up to 3:1), write `cohort` | yes | no |

@@ -6,7 +6,7 @@ One command (or one notebook) runs the repeatable parts. A few parts stay manual
 
 ```bash
 export PYTHONPATH=src
-python -m tremor.bootstrap                                  # check, init, demo, cohort, summary
+python -m tremor.bootstrap                                  # check, init, demo, cohort, summary (demo database only)
 python -m tremor.bootstrap --prod --confirm-credentialed    # also load the credentialed PROD data
 python -m tremor.bootstrap --steps check init summary       # pick steps
 python -m tremor.bootstrap --list
@@ -17,10 +17,10 @@ implementation.
 
 | Step | What it does | Safe to rerun |
 |---|---|---|
-| check | `.env` values present, MySQL reachable, prints server and database names (never the password) | yes |
-| init | creates `tremor_demo` and `tremor_prod` with identical tables | yes |
-| demo | downloads the open demo data, verifies checksums, loads it into `tremor_demo` | yes, skips if loaded |
-| prod | loads credentialed files into `tremor_prod`; needs `--confirm-credentialed` | yes, skips pieces already loaded |
+| check | credentials found (class file or `.env`), MySQL reachable, prints server and database names (never the password) | yes |
+| init | creates the tables for the demo environment (and prod with `--env both`); creates the database only if missing | yes |
+| demo | downloads the open demo data, verifies checksums, loads it into the demo environment | yes, skips if loaded |
+| prod | loads credentialed files into the prod environment; needs `--confirm-credentialed` | yes, skips pieces already loaded |
 | cohort | builds the `cohort` table in each environment that has data | yes, rebuilds |
 | summary | row counts per table and environment (counts only) | yes |
 
@@ -30,7 +30,7 @@ Each step stops with a plain message when it cannot continue, and the exit code 
 
 1. **MySQL users and grants.** An admin runs `sql/grants.sql` with real passwords. The bootstrap `init` step needs an
    account with CREATE privileges, so run it as the admin account. Day-to-day work uses the restricted users.
-2. **`.env` on the server.** Copy `.env.example` to `.env` and fill it in (host, port, user, password). Never commit it.
+2. **Your database login.** On the hub, keep your class credentials file in your home folder (it is found automatically). Elsewhere, copy `.env.example` to `.env` and fill it in. Never commit either. See `docs/DB_CONNECTION.md`.
 3. **Downloading credentialed data.** It needs your own PhysioNet login. Do it in a terminal on the server, not in a notebook:
    ```bash
    mkdir -p data/mimic-iv-ecg data/ecg-ext-icd
@@ -42,7 +42,7 @@ Each step stops with a plain message when it cannot continue, and the exit code 
    project pages for the current version numbers and exact file names; they can change. The `--ask-password` prompt keeps
    the password out of your shell history. Do not download the waveform tree until you need it.
 4. **The credentialed confirmation.** `--confirm-credentialed` (script) or `CONFIRM_CREDENTIALED = True` (notebook) is a
-   human statement: you are credentialed, you signed the DUA, and everyone with access to `tremor_prod` is too.
+   human statement: you are credentialed, you signed the DUA, and everyone with access to the prod tables is too.
 5. **Checking the Ext-ICD format.** Before the first prod load, look at the header and one row of
    `records_w_diag_icd10.csv` and confirm `parse_code_list` in `src/tremor/load_full.py` matches. Do this on the server
    and do not paste rows into a chat.
@@ -50,7 +50,7 @@ Each step stops with a plain message when it cannot continue, and the exit code 
 ## Typical first run
 
 ```bash
-python -m tremor.bootstrap                                  # as the admin user in .env
+python -m tremor.bootstrap                                  # as the admin user (class credentials file or .env)
 # download the credentialed files (step 3 above)
 python -m tremor.bootstrap --steps prod cohort summary --confirm-credentialed
 ```
@@ -58,4 +58,4 @@ python -m tremor.bootstrap --steps prod cohort summary --confirm-credentialed
 ## Notebook rules
 - Notebooks print counts and group sizes only. Never display patient rows.
 - Clear outputs before committing. The PR check (`tools/check_no_data.py`) rejects `.ipynb` files with saved outputs.
-- Everyone with access to the Jupyter server can read `.env` and query the database, so only credentialed members belong on it.
+- Anyone whose login has rights on the shared database can read every table in it. See the shared-database section of `docs/DATA_GOVERNANCE.md` before loading credentialed data.

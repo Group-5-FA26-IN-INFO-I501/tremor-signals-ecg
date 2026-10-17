@@ -28,7 +28,9 @@ def bad_paths(paths: list[str]) -> list[str]:
     for p in paths:
         pp = PurePosixPath(p)
         low = p.lower()
-        if pp.name in BAD_NAMES:
+        if "mysql-password" in pp.name.lower() or pp.name.lower().endswith(".env"):
+            problems.append(f"{p}: credentials file must not be committed")
+        elif pp.name in BAD_NAMES:
             problems.append(f"{p}: environment file must not be committed")
         elif any(part in BAD_DIRS for part in pp.parts[:-1]):
             problems.append(f"{p}: files under data/ must not be committed")
@@ -44,6 +46,9 @@ def scan_added_lines(diff_text: str) -> list[str]:
         if line.startswith("+++ b/"):
             current = line[6:]
         elif line.startswith("+") and not line.startswith("+++"):
+            body = line[1:].lstrip()
+            if body.startswith("#") or body.startswith("//"):
+                continue  # a comment-added line, not a secret
             for pat, label in SECRET_PATTERNS:
                 if pat.search(line):
                     problems.append(f"{current}: added line looks like a {label}")

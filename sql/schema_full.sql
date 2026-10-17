@@ -1,8 +1,9 @@
--- Tables for the full (credentialed) data. Applied to BOTH tremor_demo and tremor_prod so the
--- two databases have identical structure; the demo copy of these tables simply stays empty.
+-- Tables for the full (credentialed) data. Applied to BOTH environments (demo and prod) so they
+-- have identical structure; the demo copy of these tables simply stays empty. table names in braces are placeholders filled
+-- in by tremor.db (a demo_/prod_ prefix is added when both environments share one database).
 
 -- MIMIC-IV-ECG machine_measurements.csv (open). Loader keeps the columns that exist in the CSV.
-CREATE TABLE IF NOT EXISTS machine_measurements (
+CREATE TABLE IF NOT EXISTS {machine_measurements} (
   study_id    INT PRIMARY KEY,
   subject_id  INT NOT NULL,
   cart_id     INT NULL,
@@ -27,7 +28,7 @@ CREATE TABLE IF NOT EXISTS machine_measurements (
 );
 
 -- MIMIC-IV-ECG-Ext-ICD records_w_diag_icd10.csv, one row per ECG (credentialed)
-CREATE TABLE IF NOT EXISTS ecg_context (
+CREATE TABLE IF NOT EXISTS {ecg_context} (
   study_id    INT PRIMARY KEY,
   subject_id  INT NOT NULL,
   ecg_time    DATETIME NULL,
@@ -49,7 +50,7 @@ CREATE TABLE IF NOT EXISTS ecg_context (
 );
 
 -- Diagnosis lists from Ext-ICD split to one code per row (credentialed)
-CREATE TABLE IF NOT EXISTS ecg_diagnosis (
+CREATE TABLE IF NOT EXISTS {ecg_diagnosis} (
   study_id   INT NOT NULL,
   subject_id INT NOT NULL,
   icd_code   VARCHAR(12) NOT NULL,
