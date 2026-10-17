@@ -28,8 +28,10 @@ Each step stops with a plain message when it cannot continue, and the exit code 
 
 ## What stays manual
 
-1. **MySQL users and grants.** An admin runs `sql/grants.sql` with real passwords. The bootstrap `init` step needs an
-   account with CREATE privileges, so run it as the admin account. Day-to-day work uses the restricted users.
+1. **MySQL users and grants.** An admin runs `sql/grants.sql` with real passwords. The bootstrap `init` step needs
+   CREATE privileges only if the database does not exist yet. For an existing database (the hub's shared group
+   database), table privileges are enough, so members can run it with their own login. Day-to-day work uses the
+   restricted users.
 2. **Your database login.** On the hub, keep your class credentials file in your home folder (it is found automatically). Elsewhere, copy `.env.example` to `.env` and fill it in. Never commit either. See `docs/DB_CONNECTION.md`.
 3. **Downloading credentialed data.** It needs your own PhysioNet login. Do it in a terminal on the server, not in a notebook:
    ```bash
@@ -50,7 +52,7 @@ Each step stops with a plain message when it cannot continue, and the exit code 
 ## Typical first run
 
 ```bash
-python -m tremor.bootstrap                                  # as the admin user (class credentials file or .env)
+python -m tremor.bootstrap                                  # with your own login (class credentials file or .env)
 # download the credentialed files (step 3 above)
 python -m tremor.bootstrap --steps prod cohort summary --confirm-credentialed
 ```
