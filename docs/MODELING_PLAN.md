@@ -1,4 +1,4 @@
-# Modeling Plan (planned, not implemented)
+# Modeling Plan (`tabular.py`, `train.py` and `evaluate.py` exist; results notebook not built)
 
 ## Question
 Can routine ECG data distinguish Parkinson's disease from matched controls, and do waveform-derived tremor

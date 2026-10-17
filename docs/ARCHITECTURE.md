@@ -71,9 +71,10 @@ chooses the database; every script takes `--env demo|prod`. Prod cohort queries 
 | `cohort.py` | Find cases, exclude confounders, match controls (sex, age within 5 y, up to 3:1), write `cohort` | yes | no |
 | `features.py` | R-peak detection, median-beat subtraction, Welch PSD, 3 to 12 Hz band power per lead | no | only via `record_features(pn_dir=...)` |
 | `tabular.py` | Machine-measurement features: `derive_features` (heart rate, PR, P duration, QRS, QT, Bazett QTc in ms, axes; implausible values become NaN), `flag_reports` (automated report text flags for exclusion and sensitivity checks only), `assemble` (X, y, patient groups; raises on a repeated subject_id), `load_tabular` | yes (`load_tabular` only) | no |
+| `train.py` | `make_models` (L2 logistic regression and gradient boosting, imputation and scaling inside the pipeline), `grouped_folds` (stratified, whole match groups per fold), `out_of_fold_proba` | no | no |
+| `evaluate.py` | AUROC with a group bootstrap CI, paired AUROC difference, sensitivity and specificity, AUROC by age stratum | no | no |
 | `run_demo.py` | Read cohort or any ECGs, stream WFDB records, write `tremor_features` | yes | yes |
 
-Planned: `train.py`, `evaluate.py`.
 
 ## Key design decisions
 - **MySQL driver, not an ORM.** Plain `mysql-connector-python` with parameterized SQL, as the team requested.

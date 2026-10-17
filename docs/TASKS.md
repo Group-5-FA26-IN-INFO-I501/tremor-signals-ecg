@@ -12,7 +12,7 @@ Owner names are placeholders. Update status as work moves.
 | 6 | Run `python -m tremor.bootstrap`, download the credentialed files, then `--prod --confirm-credentialed` (see `docs/BOOTSTRAP.md`); check Ext-ICD list-cell format against `parse_code_list` | technical lead | blocked by 1 | 1 |
 | 7 | Add pacemaker and missing-lead exclusions to cohort | technical member | open | 5, 6 |
 | 8 | Tabular feature builder (`tabular.py`); `tabular.py` written and unit tested (brief `docs/briefs/001-tabular.md`); still to do: verify `UNIT_MS`, run `load_tabular` against prod | technical member | in progress | 6 |
-| 9 | Train/evaluate models (`train.py`, `evaluate.py`) | technical lead | open | 7, 8 |
+| 9 | Train/evaluate models: `train.py` and `evaluate.py` are written and unit tested on synthetic data; still to do: a results notebook, threshold choice, feature-set B (waveform) | technical lead | open | 7, 8 |
 | 10 | Table 1 (cohort characteristics) and CONSORT-style flow | health science | open | 7 |
 | 11 | Results interpretation, limitations, ethics section | all | open | 9 |
 | 12 | Final slides and report assembly | all | open | 11 |
