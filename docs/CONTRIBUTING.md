@@ -32,4 +32,4 @@ python -m compileall -q src
 Track work in `docs/TASKS.md` or the repo issue tracker. Mark owner, status, and blockers.
 
 ## Pull requests
-See `docs/PR_REVIEW.md`. Every PR gets automated checks on GitHub, an advisory local-model review, and a human approval before merge.
+See `docs/PR_REVIEW.md`. Every PR gets automated checks on GitHub and a human approval before merge.
