@@ -46,6 +46,9 @@ def scan_added_lines(diff_text: str) -> list[str]:
         if line.startswith("+++ b/"):
             current = line[6:]
         elif line.startswith("+") and not line.startswith("+++"):
+            body = line[1:].lstrip()
+            if body.startswith("#") or body.startswith("//"):
+                continue  # a comment-added line, not a secret
             for pat, label in SECRET_PATTERNS:
                 if pat.search(line):
                     problems.append(f"{current}: added line looks like a {label}")

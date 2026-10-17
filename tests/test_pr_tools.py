@@ -110,3 +110,15 @@ def test_read_context_stays_in_repo_and_truncates(tmp_path):
     with pytest.raises(ValueError):
         read_context(["../outside.txt"], root=tmp_path)
     assert "BRIEF" in build_prompt({"writes": ["a"]}, "body", out)
+
+
+def test_scan_skips_comment_lines():
+    diff = (
+        "+++ b/.env.example\n"
+        "+MYSQL_PASSWORD=real_looking\n"
+        "+#MYSQL_PASSWORD=placeholder_in_a_comment\n"
+        "+  # MYSQL_PASSWORD=also_in_a_comment\n"
+        "+// MYSQL_PASSWORD=comment_too\n"
+    )
+    problems = scan_added_lines(diff)
+    assert len(problems) == 1 and ".env.example" in problems[0]
