@@ -19,6 +19,7 @@ python -m compileall -q src
 - Parameterized SQL only. No string-built queries with values.
 - No hidden global state; take a connection or path as an argument.
 - Keep notebooks for exploration; move reusable logic to `src/tremor/`.
+- Clear notebook outputs before committing. Outputs can hold query results, and the PR check rejects them.
 
 ## Using an LLM on this repo
 1. Point it at `AGENTS.md` and the specific docs for your task.
