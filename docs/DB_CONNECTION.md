@@ -78,7 +78,7 @@ phpMyAdmin and the notebooks are two front ends to the same server, so a table y
 ```bash
 git clone https://github.com/Group-5-FA26-IN-INFO-I501/tremor-signals-ecg.git && cd tremor-signals-ecg
 python3 -m venv .venv && source .venv/bin/activate        # plain "pip install" fails on the hub (externally-managed-environment)
-pip install mysql-connector-python python-dotenv pandas numpy scipy wfdb scikit-learn pytest
+pip install -r requirements.txt
 export PYTHONPATH=src                                     # set again in every new terminal
 python -m tremor.dbinfo
 ```
@@ -91,6 +91,9 @@ MYSQL_DATABASE_PROD=I501_Fall2026_rshirad_group05_db
 Then `python -m tremor.bootstrap --steps check init demo summary`. Plain `init` creates only the `demo_` tables; add
 `--env both` when the `prod_` tables are needed.
 
+For notebooks, the kernel must see the same packages. With the venv active, run
+`pip install ipykernel && python -m ipykernel install --user --name tremor`, then choose the `tremor` kernel.
+
 ## Troubleshooting
 | Symptom | Likely cause and fix |
 |---|---|
@@ -102,6 +105,7 @@ Then `python -m tremor.bootstrap --steps check init demo summary`. Plain `init` 
 | "Table ... doesn't exist" | The SQL used a bare table name. Use `{placeholders}` and `render()` / `query()`. Or the schema is not applied yet: run `python -m tremor.bootstrap --steps init`. |
 | `No module named tremor.dbinfo` | `PYTHONPATH=src` is not set in this shell, or the clone is on a branch without the module. Run `export PYTHONPATH=src` and `git branch --show-current`. |
 | `externally-managed-environment` on `pip install` | Use a virtual environment (`python3 -m venv .venv`), see the hub setup above. |
+| Notebook says `No module named mysql` (or pandas, dotenv) | The notebook kernel is not the venv. Install the `tremor` kernel (see the hub setup above) and select it. |
 | `dbinfo` shows `0 of N tables belong to this environment` | The tables are not created yet (run `init`), or N counts other tables in the database that do not start with `demo_` / `prod_`. Those are left alone. |
 
 ## Prompt starter for an LLM

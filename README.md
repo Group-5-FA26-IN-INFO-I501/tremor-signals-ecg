@@ -13,6 +13,7 @@ pip install -r requirements.txt
 export PYTHONPATH=src
 # Database login: on the course Jupyter hub, keep your class credentials file (e.g. braxphil-mysql-password)
 # in your home folder and it is found automatically. Elsewhere: cp .env.example .env and fill it in.
+# On the hub, also set the shared group database in .env (two lines, see docs/DB_CONNECTION.md).
 # Details: docs/DB_CONNECTION.md. Check it with:  python -m tremor.dbinfo
 ```
 
