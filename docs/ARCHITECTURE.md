@@ -88,7 +88,7 @@ Planned: `train.py`, `evaluate.py`.
 - R-peak detector is simple; poor-quality ECGs may produce a fallback (mean removal only).
 - The demo cannot validate clinical signal; it only exercises code.
 - Live MySQL and PhysioNet paths have not been integration tested by the author.
-- `UNIT_MS` in `tabular.py` is 1.0 and has not been verified against the MIMIC-IV-ECG documentation; if the interval columns are sample indices at 500 Hz it must be 2.0. `load_tabular` has not been tested against a database.
+- `UNIT_MS` in `tabular.py` is 1.0 because the MIMIC-IV-ECG data dictionary lists the interval columns in msec. Check the distribution on the first prod load (a typical `rr_interval` is roughly 600 to 1200). `load_tabular` has not been tested against a database.
 
 ## Full-data extension points
 1. Add `machine_measurements` and `ecg_diagnosis` tables to `sql/schema.sql`.

@@ -9,8 +9,8 @@ import pandas as pd
 
 from tremor.db import fetch_df, get_conn, render, resolve_env, tbl
 
-UNIT_MS = 1.0   # milliseconds per unit of the interval columns. VERIFY against the MIMIC-IV-ECG documentation:
-                # if onsets/ends are sample indices at 500 Hz, this must be 2.0. Keep it a single module constant.
+UNIT_MS = 1.0   # milliseconds per unit of the interval columns. The MIMIC-IV-ECG data dictionary (v1.0) lists
+                # rr_interval, p_onset, p_end, qrs_onset, qrs_end and t_end in msec. Keep it a single module constant.
 
 PLAUSIBLE = {"heart_rate_bpm": (20, 250), "pr_ms": (60, 400), "p_duration_ms": (20, 250),
              "qrs_ms": (40, 250), "qt_ms": (200, 700), "qtc_bazett_ms": (250, 700)}
