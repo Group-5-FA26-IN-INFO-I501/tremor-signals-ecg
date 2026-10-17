@@ -11,3 +11,6 @@ __pycache__/
 .venv/
 *.egg-info/
 .qwen/
+
+# personal scratch notebooks (copies you run and keep outputs in)
+notebooks/scratch_*.ipynb
