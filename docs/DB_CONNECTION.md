@@ -71,6 +71,26 @@ Prefixes keep the data apart but do not restrict who can read it. Only MySQL gra
 credentialed accounts the `prod_` tables and leave other accounts with the `demo_` tables only (an example is in
 `sql/grants.sql`). See `docs/DATA_GOVERNANCE.md`.
 
+## First-time setup on the hub (verified)
+The hub runs **MariaDB 10.11**, not MySQL 8. `mysql-connector-python` and the project schema work on both.
+phpMyAdmin and the notebooks are two front ends to the same server, so a table you see in one is visible in the other.
+
+```bash
+git clone https://github.com/Group-5-FA26-IN-INFO-I501/tremor-signals-ecg.git && cd tremor-signals-ecg
+python3 -m venv .venv && source .venv/bin/activate        # plain "pip install" fails on the hub (externally-managed-environment)
+pip install mysql-connector-python python-dotenv pandas numpy scipy wfdb scikit-learn pytest
+export PYTHONPATH=src                                     # set again in every new terminal
+python -m tremor.dbinfo
+```
+Use the shared group database even if your credentials file names your personal one (for example `braxphil_db`).
+Put these two lines in a `.env` in the repo root (git-ignored); they override the file's database name:
+```
+MYSQL_DATABASE_DEMO=I501_Fall2026_rshirad_group05_db
+MYSQL_DATABASE_PROD=I501_Fall2026_rshirad_group05_db
+```
+Then `python -m tremor.bootstrap --steps check init demo summary`. Plain `init` creates only the `demo_` tables; add
+`--env both` when the `prod_` tables are needed.
+
 ## Troubleshooting
 | Symptom | Likely cause and fix |
 |---|---|
@@ -80,6 +100,9 @@ credentialed accounts the `prod_` tables and leave other accounts with the `demo
 | Access denied | Wrong user or password, or your account has no rights on that database. Run `python -m tremor.dbinfo`. |
 | "would mix" error | Both environments got the same prefix. Remove the `MYSQL_TABLE_PREFIX_*` overrides. |
 | "Table ... doesn't exist" | The SQL used a bare table name. Use `{placeholders}` and `render()` / `query()`. Or the schema is not applied yet: run `python -m tremor.bootstrap --steps init`. |
+| `No module named tremor.dbinfo` | `PYTHONPATH=src` is not set in this shell, or the clone is on a branch without the module. Run `export PYTHONPATH=src` and `git branch --show-current`. |
+| `externally-managed-environment` on `pip install` | Use a virtual environment (`python3 -m venv .venv`), see the hub setup above. |
+| `dbinfo` shows `0 of N tables belong to this environment` | The tables are not created yet (run `init`), or N counts other tables in the database that do not start with `demo_` / `prod_`. Those are left alone. |
 
 ## Prompt starter for an LLM
 "Read AGENTS.md and docs/DB_CONNECTION.md. Task: <task>. Use `tremor.db` for all database access with parameterized SQL.
