@@ -14,7 +14,7 @@ import posixpath
 
 import pandas as pd
 
-from tremor.db import fetch_df, get_conn, insert_df, resolve_env
+from tremor.db import fetch_df, get_conn, insert_df, render, resolve_env, tbl
 from tremor.features import record_features
 
 PN_DIRS = {"demo": "mimic-iv-ecg-demo/0.1", "prod": "mimic-iv-ecg/1.0"}
@@ -30,11 +30,11 @@ def main() -> None:
     env = resolve_env(a.env)
     with get_conn(env) as conn:
         if a.all_ecgs:
-            recs = fetch_df(conn, "SELECT study_id, path FROM ecg_records LIMIT %s", (a.limit,))
+            recs = fetch_df(conn, render("SELECT study_id, path FROM {ecg_records} LIMIT %s", env), (a.limit,))
         else:
             recs = fetch_df(
                 conn,
-                "SELECT c.study_id, e.path FROM cohort c JOIN ecg_records e USING (study_id) LIMIT %s",
+                render("SELECT c.study_id, e.path FROM {cohort} c JOIN {ecg_records} e USING (study_id) LIMIT %s", env),
                 (a.limit,),
             )
         if recs.empty:
@@ -48,7 +48,7 @@ def main() -> None:
             for lead, f in feats.items():
                 rows.append({"study_id": r.study_id, "lead": lead, **f})
         df = pd.DataFrame(rows)
-        print(insert_df(conn, "tremor_features", df), "feature rows written")
+        print(insert_df(conn, tbl("tremor_features", env), df), "feature rows written")
 
 
 if __name__ == "__main__":

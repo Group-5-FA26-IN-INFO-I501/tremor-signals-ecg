@@ -2,7 +2,7 @@
 
 Every step is safe to rerun: it checks what already exists and skips finished work.
 
-    python -m tremor.bootstrap                       # check, init, demo data, cohort, summary (open data only)
+    python -m tremor.bootstrap                       # check, init, demo data, cohort, summary (demo database only)
     python -m tremor.bootstrap --prod --confirm-credentialed   # also load the credentialed PROD data
     python -m tremor.bootstrap --steps check init summary      # pick steps
     python -m tremor.bootstrap --list
@@ -12,6 +12,7 @@ The same functions power notebooks/00_setup.ipynb, so the script and the noteboo
 What it does NOT do (on purpose):
 - It never downloads credentialed data. That needs your PhysioNet login; see docs/BOOTSTRAP.md.
 - It never creates MySQL users or grants. Those need an admin; see sql/grants.sql.
+- It only touches the prod database when you add the prod step.
 - It only prints row counts and cohort group sizes, never patient rows.
 """
 from __future__ import annotations
@@ -25,12 +26,9 @@ import pandas as pd
 
 from tremor import cohort as cohort_mod
 from tremor import download, init_db, load_demo, load_full
-from tremor.db import ENVS, database_name, fetch_df, get_conn, server_args, server_conn
+from tremor.db import ENVS, TABLES, describe_config, fetch_df, get_conn, server_args, server_conn, tbl
 
-ALL_TABLES = (
-    "patients", "admissions", "diagnoses_icd", "ecg_records", "machine_measurements",
-    "ecg_context", "ecg_diagnosis", "cohort", "tremor_features",
-)
+ALL_TABLES = TABLES
 
 DEMO_FILES = {
     "demo clinical tables": [download.DATA_DIR / "mimic-iv-demo" / f for f in download.CLINICAL_FILES],
@@ -114,7 +112,7 @@ def row_counts(env: str) -> dict[str, int | None]:
         with get_conn(env) as conn:
             for t in ALL_TABLES:
                 try:
-                    out[t] = int(fetch_df(conn, f"SELECT COUNT(*) AS n FROM `{t}`")["n"].iloc[0])
+                    out[t] = int(fetch_df(conn, f"SELECT COUNT(*) AS n FROM `{tbl(t, env)}`")["n"].iloc[0])
                 except mysql.connector.Error:
                     out[t] = None
     except mysql.connector.Error:
@@ -128,9 +126,11 @@ def check() -> str:
     """Config present, server reachable. Prints names only, never the password."""
     args = server_args()
     if not args["password"] or args["password"] == "change_me":
-        raise BootstrapError("MYSQL_PASSWORD is not set. Copy .env.example to .env and fill it in.")
-    print(f"server {args['host']}:{args['port']} as user {args['user']}")
-    print("databases:", {e: database_name(e) for e in ENVS})
+        raise BootstrapError("No MySQL password found. Put your credentials file in your home or project folder, or copy .env.example to .env and fill it in (see docs/DB_CONNECTION.md).")
+    cfg = describe_config()
+    print("credentials file:", cfg["credentials_file"] or "none (environment/.env)")
+    print(f"server {cfg['host']}:{cfg['port']} as user {cfg['user']}")
+    print("databases:", cfg["databases"])
     try:
         with server_conn() as conn:
             cur = conn.cursor()
@@ -275,7 +275,8 @@ def main() -> int:
     ap.add_argument("--prod", action="store_true", help="add the credentialed prod load step")
     ap.add_argument("--confirm-credentialed", action="store_true",
                     help="I am credentialed, signed the DUA, and everyone with access to tremor_prod is too")
-    ap.add_argument("--env", choices=[*ENVS, "both"], default="both", help="for init, cohort and summary")
+    ap.add_argument("--env", choices=[*ENVS, "both"], default=None,
+                    help="for init, cohort and summary (default: demo, or both with --prod)")
     ap.add_argument("--list", action="store_true", help="show the steps and exit")
     a = ap.parse_args()
     if a.list:
@@ -285,7 +286,8 @@ def main() -> int:
     steps = list(a.steps or DEFAULT_STEPS)
     if a.prod and "prod" not in steps:
         steps.append("prod")
-    return run(steps, a.env, a.confirm_credentialed)
+    env = a.env or ("both" if "prod" in steps else "demo")
+    return run(steps, env, a.confirm_credentialed)
 
 
 if __name__ == "__main__":

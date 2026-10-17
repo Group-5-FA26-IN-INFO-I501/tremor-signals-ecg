@@ -57,3 +57,56 @@ def test_secret_scan_flags_tokens_not_placeholders():
     problems = scan_added_lines(diff)
     assert len(problems) == 2
     assert any("GitHub token" in p for p in problems)
+
+
+# ---------- qwen_task helpers ----------
+import pytest
+
+from qwen_task import build_prompt, parse_brief, parse_files, read_context, safe_path
+
+BRIEF = """---
+title: Demo
+context: AGENTS.md
+writes: src/tremor/x.py, tests/test_x.py
+---
+Write x.
+"""
+
+
+def test_parse_brief_header_and_body():
+    meta, body = parse_brief(BRIEF)
+    assert meta["writes"] == ["src/tremor/x.py", "tests/test_x.py"]
+    assert meta["context"] == ["AGENTS.md"]
+    assert body.strip() == "Write x."
+    with pytest.raises(ValueError):
+        parse_brief("no header here")
+    with pytest.raises(ValueError):
+        parse_brief("---\ntitle: t\n---\nbody")
+
+
+def test_parse_files_extracts_blocks():
+    reply = (
+        "FILE: src/tremor/x.py\n```python\nx = 1\n```\n\n"
+        "FILE: tests/test_x.py\n```python\ndef test_x():\n    assert True\n```\n"
+    )
+    files = parse_files(reply)
+    assert files == {"src/tremor/x.py": "x = 1\n", "tests/test_x.py": "def test_x():\n    assert True\n"}
+    assert parse_files("just prose") == {}
+
+
+def test_safe_path_rules():
+    allowed = ["src/tremor/x.py", "tests/test_*.py"]
+    assert safe_path("src/tremor/x.py", allowed)
+    assert safe_path("tests/test_y.py", allowed)
+    assert not safe_path("src/tremor/other.py", allowed)
+    assert not safe_path("../etc/passwd", ["../etc/passwd"])
+    assert not safe_path("/abs/x.py", ["/abs/x.py"])
+
+
+def test_read_context_stays_in_repo_and_truncates(tmp_path):
+    (tmp_path / "a.txt").write_text("x" * 100)
+    out = read_context(["a.txt"], root=tmp_path, limit=10)
+    assert "truncated" in out
+    with pytest.raises(ValueError):
+        read_context(["../outside.txt"], root=tmp_path)
+    assert "BRIEF" in build_prompt({"writes": ["a"]}, "body", out)

@@ -22,7 +22,8 @@
 - Keep real data and `.env` out of the repo and out of your LLM's working directory when possible.
 - Run LLM-generated code first on synthetic data (see `tests/`), then on real data locally yourself.
 - Do not let an agent with file access read `data/`. Add it to the tool's ignore list.
-- Each person loads their own MySQL. No shared database dumps, no zipped data in chat or email.
+- Load data only into the group's MySQL database or your own. No database dumps, no zipped data in chat or email.
+- Your MySQL credentials file is a secret: `chmod 600`, never commit it, never give it to an LLM.
 - If unsure whether something is allowed, ask the technical lead before sharing.
 
 ## Reporting
@@ -33,3 +34,9 @@ records or small cell counts that could identify a person.
 `tremor_demo` and `tremor_prod` may live on one server, but `tremor_prod` holds credentialed data. Only MySQL
 users belonging to credentialed members (who signed the DUA) may have privileges on it (`sql/grants.sql`).
 Do not expose the server publicly, and do not make backups or exports of `tremor_prod` available to others.
+
+On the course hub the group shares one database, `I501_Fall2026_rshirad_group05_db`. Demo and prod tables sit side by side
+(`demo_*`, `prod_*`). The prefix separates them but does not restrict access: anyone whose login has rights on the
+database can read every table in it. Do not load credentialed tables until either every person with access (group
+members, and any instructor, TA or admin account with rights on the database) is credentialed and has signed the DUA,
+or an admin has restricted the `prod_*` tables to credentialed accounts with table-level grants (example in `sql/grants.sql`).

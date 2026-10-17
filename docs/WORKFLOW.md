@@ -41,8 +41,8 @@ flowchart LR
   A[PhysioNet account] --> B[CITI training<br/>Data or Specimens Only Research]
   B --> C[Credentialing approved]
   C --> D[Sign DUA for<br/>Ext-ICD + MIMIC-IV]
-  D --> E[Download to your own machine]
-  E --> F[Load into your own MySQL]
+  D --> E[Download to the hub or your machine]
+  E --> F[Load into MySQL<br/>credentialed tables only if all<br/>users of that database are approved]
   A -. until then .-> G[Use open demo data only]
 ```
 

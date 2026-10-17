@@ -29,7 +29,7 @@ Only schemas and synthetic examples live here. Never add real patient rows.
 - ICD codes are stored without dots: ICD-10 `G20` or `G20A1`, ICD-9 `3320` (332.0).
 - ICD-9 3331 is essential tremor; ICD-10 G25.x covers other extrapyramidal disorders including G25.0.
 
-## Full-data tables (in `sql/schema_full.sql`, filled in `tremor_prod` by `load_full.py`)
+## Full-data tables (in `sql/schema_full.sql`, filled in the prod environment by `load_full.py`)
 | Table | Source | Notes |
 |---|---|---|
 | machine_measurements | MIMIC-IV-ECG `machine_measurements.csv` | rr_interval, qrs_onset, qrs_end, report_0..report_17, cart_id, filtering; parse intervals into numeric columns |

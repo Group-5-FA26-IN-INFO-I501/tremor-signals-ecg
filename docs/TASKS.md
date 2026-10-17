@@ -11,11 +11,12 @@ Owner names are placeholders. Update status as work moves.
 | 5 | Confirm ICD code lists and exclusion rules (clinical review) | pharmacy, dentistry, biology | open | 4 |
 | 6 | Run `python -m tremor.bootstrap`, download the credentialed files, then `--prod --confirm-credentialed` (see `docs/BOOTSTRAP.md`); check Ext-ICD list-cell format against `parse_code_list` | technical lead | blocked by 1 | 1 |
 | 7 | Add pacemaker and missing-lead exclusions to cohort | technical member | open | 5, 6 |
-| 8 | Tabular feature builder (`tabular.py`) | technical member | open | 6 |
+| 8 | Tabular feature builder (`tabular.py`); brief ready: `docs/briefs/001-tabular.md` (run with `tools/qwen_task.py`) | technical member | open | 6 |
 | 9 | Train/evaluate models (`train.py`, `evaluate.py`) | technical lead | open | 7, 8 |
 | 10 | Table 1 (cohort characteristics) and CONSORT-style flow | health science | open | 7 |
 | 11 | Results interpretation, limitations, ethics section | all | open | 9 |
 | 12 | Final slides and report assembly | all | open | 11 |
+| 13 | Shared database: demo and prod are separated by table prefix (done in code). Confirm with the instructor or admin who can read the `prod_*` tables and ask for table-level grants for credentialed accounts before loading credentialed data | technical lead | open | none |
 
 ## Definition of done (any task)
 Code merged with tests, docs updated, no data in the repo, reviewer approved.
