@@ -47,9 +47,10 @@ Each step stops with a plain message when it cannot continue, and the exit code 
    the password out of your shell history. Do not download the waveform tree until you need it.
 4. **The credentialed confirmation.** `--confirm-credentialed` (script) or `CONFIRM_CREDENTIALED = True` (notebook) is a
    human statement: you are credentialed, you signed the DUA, and everyone with access to the prod tables is too.
-5. **Checking the Ext-ICD format.** Before the first prod load, look at the header and one row of
-   `records_w_diag_icd10.csv` and confirm `parse_code_list` in `src/tremor/load_full.py` matches. Do this on the server
-   and do not paste rows into a chat.
+5. **Checking the Ext-ICD format.** Before the first prod load, run `python -m tremor.check_diag_file` on the server. It
+   reads the first rows and prints column names, category counts and the *shape* of the diagnosis cells (letters shown as
+   `A`, digits as `9`), never ids or real codes, and says whether `parse_code_list` in `src/tremor/load_full.py` handled
+   every cell. Do not paste rows into a chat.
 
 ## Open ECG files only (before credentialing)
 
@@ -70,6 +71,9 @@ python -m tremor.verify_ecg                            # counts and ranges only,
 ```
 
 If a load stops partway, run the `ecg` step again: it compares each table with its CSV and adds only the missing rows.
+
+To load just one open file (for example `record_list.csv` while the other is still downloading), use
+`python -m tremor.load_full --only records`. Only the Ext-ICD pieces (`context`, `diagnosis`) need `--confirm-credentialed`.
 
 The waveform tree (`files/`, about 90 GB) is not needed for the tabular load.
 

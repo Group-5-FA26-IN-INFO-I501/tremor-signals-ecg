@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 
 from tremor.db import database_name, resolve_env
-from tremor.load_full import explode_diagnoses, parse_code_list
+from tremor.load_full import explode_diagnoses, needs_confirmation, parse_code_list
 
 
 def test_parse_python_list_string():
@@ -54,3 +54,9 @@ def test_unsafe_database_name_rejected(monkeypatch):
     monkeypatch.setenv("MYSQL_DATABASE_PROD", "x; DROP DATABASE y")
     with pytest.raises(ValueError):
         database_name("prod")
+
+
+def test_only_ext_icd_pieces_need_confirmation():
+    assert not needs_confirmation({"records", "machine"})
+    assert needs_confirmation({"records", "context"})
+    assert needs_confirmation({"diagnosis"})

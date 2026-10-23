@@ -68,7 +68,8 @@ chooses the database; every script takes `--env demo|prod`. Prod cohort queries 
 | `init_db.py` | Create the databases if missing and apply the identical schema for each environment | yes | no |
 | `check_ecg_files.py` | Compare the downloaded ECG CSV headers and data dictionary with our table columns (names only) | yes | no |
 | `verify_ecg.py` | After loading: row counts, unmatched ids, `rr_interval` and QRS ranges, empty shares (aggregates only, warns on odd values) | yes | no |
-| `load_full.py` | Load record_list, machine_measurements, Ext-ICD (context + exploded diagnoses) into prod | yes | no |
+| `check_diag_file.py` | Format check of the Ext-ICD file (column names, code shapes, `parse_code_list` coverage); prints no rows | yes | no |
+| `load_full.py` | Load record_list, machine_measurements, Ext-ICD (context + exploded diagnoses) into prod; confirmation needed only for the Ext-ICD pieces | yes | no |
 | `load_demo.py` | Apply `sql/schema.sql`, load CSVs | yes | no |
 | `cohort.py` | Find cases, exclude confounders, match controls (sex, age within 5 y, up to 3:1), write `cohort` | yes | no |
 | `features.py` | R-peak detection, median-beat subtraction, Welch PSD, 3 to 12 Hz band power per lead | no | only via `record_features(pn_dir=...)` |

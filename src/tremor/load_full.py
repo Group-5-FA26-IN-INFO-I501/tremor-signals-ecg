@@ -5,6 +5,7 @@ Inputs (download yourself from PhysioNet into data/mimic-iv-ecg/ and data/ecg-ex
     mimic-iv-ecg/machine_measurements.csv   open
     ecg-ext-icd/records_w_diag_icd10.csv    CREDENTIALED
 
+    python -m tremor.load_full --only records machine                          # open files, no confirmation needed
     python -m tremor.load_full --confirm-credentialed
     python -m tremor.load_full --confirm-credentialed --only context diagnosis
 
@@ -120,15 +121,23 @@ def load_context_and_diagnosis(conn, which: set[str]) -> None:
     print(f"\necg_context {ctx_total} rows, ecg_diagnosis {diag_total} rows")
 
 
+CREDENTIALED_PIECES = {"context", "diagnosis"}
+
+
+def needs_confirmation(which: set[str]) -> bool:
+    """Only the Ext-ICD pieces are credentialed; the two MIMIC-IV-ECG files are open access."""
+    return bool(set(which) & CREDENTIALED_PIECES)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--confirm-credentialed", action="store_true",
-                    help="I am credentialed, signed the DUA, and everyone with access to tremor_prod is too")
+                    help="needed for context and diagnosis: I am credentialed, signed the DUA, and everyone with access to tremor_prod is too")
     ap.add_argument("--only", nargs="+", choices=["records", "machine", "context", "diagnosis"])
     a = ap.parse_args()
-    if not a.confirm_credentialed:
-        raise SystemExit("Refusing to load credentialed data without --confirm-credentialed (see docs/DATA_GOVERNANCE.md).")
     which = set(a.only or ["records", "machine", "context", "diagnosis"])
+    if needs_confirmation(which) and not a.confirm_credentialed:
+        raise SystemExit("Refusing to load credentialed data without --confirm-credentialed (see docs/DATA_GOVERNANCE.md).")
     with get_conn("prod") as conn:
         if "records" in which:
             load_records(conn)
