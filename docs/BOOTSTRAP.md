@@ -8,6 +8,7 @@ One command (or one notebook) runs the repeatable parts. A few parts stay manual
 export PYTHONPATH=src
 python -m tremor.bootstrap                                  # check, init, demo, cohort, summary (demo database only)
 python -m tremor.bootstrap --prod --confirm-credentialed    # also load the credentialed PROD data
+python -m tremor.bootstrap --steps check init ecg summary   # open MIMIC-IV-ECG files only, no credentialing needed
 python -m tremor.bootstrap --steps check init summary       # pick steps
 python -m tremor.bootstrap --list
 ```
@@ -20,6 +21,7 @@ implementation.
 | check | credentials found (class file or `.env`), MySQL reachable, prints server and database names (never the password) | yes |
 | init | creates the tables for the demo environment (and prod with `--env both`); creates the database only if missing | yes |
 | demo | downloads the open demo data, verifies checksums, loads it into the demo environment | yes, skips if loaded |
+| ecg | loads the open-access `record_list.csv` and `machine_measurements.csv` into the prod tables (no confirmation needed, opt in) | yes, skips if loaded |
 | prod | loads credentialed files into the prod environment; needs `--confirm-credentialed` | yes, skips pieces already loaded |
 | cohort | builds the `cohort` table in each environment that has data | yes, rebuilds |
 | summary | row counts per table and environment (counts only) | yes |
@@ -49,6 +51,28 @@ Each step stops with a plain message when it cannot continue, and the exit code 
    `records_w_diag_icd10.csv` and confirm `parse_code_list` in `src/tremor/load_full.py` matches. Do this on the server
    and do not paste rows into a chat.
 
+## Open ECG files only (before credentialing)
+
+MIMIC-IV-ECG itself is open access (ODbL). Only the Ext-ICD diagnosis file is credentialed, and the cohort needs it, so
+this loads the ECG tables and stops short of a cohort.
+
+```bash
+mkdir -p data/mimic-iv-ecg
+wget -N -c -P data/mimic-iv-ecg \
+  https://physionet.org/files/mimic-iv-ecg/1.0/record_list.csv \
+  https://physionet.org/files/mimic-iv-ecg/1.0/machine_measurements.csv \
+  https://physionet.org/files/mimic-iv-ecg/1.0/machine_measurements_data_dictionary.csv \
+  https://physionet.org/files/mimic-iv-ecg/1.0/LICENSE.txt
+export PYTHONPATH=src
+python -m tremor.check_ecg_files                       # header names vs our tables, no data rows printed
+python -m tremor.bootstrap --steps check init ecg summary
+python -m tremor.verify_ecg                            # counts and ranges only, warns if something is off
+```
+
+If a load stops partway, run the `ecg` step again: it compares each table with its CSV and adds only the missing rows.
+
+The waveform tree (`files/`, about 90 GB) is not needed for the tabular load.
+
 ## Typical first run
 
 ```bash
@@ -61,3 +85,16 @@ python -m tremor.bootstrap --steps prod cohort summary --confirm-credentialed
 - Notebooks print counts and group sizes only. Never display patient rows.
 - Clear outputs before committing. The PR check (`tools/check_no_data.py`) rejects `.ipynb` files with saved outputs.
 - Anyone whose login has rights on the shared database can read every table in it. See the shared-database section of `docs/DATA_GOVERNANCE.md` before loading credentialed data.
+
+## Waveform features for the cohort (after the cohort exists)
+
+Waveforms are not stored in the database. Each record is streamed from PhysioNet, reduced to per-lead features and
+written to `tremor_features`. Run it on the hub, inside `tmux` or `nohup`, so the cohort labels never leave the server.
+
+```bash
+python -m tremor.run_batch --env prod --dry-run     # counts and a rough size, fetches nothing
+python -m tremor.run_batch --env prod --limit 200   # small trial first
+python -m tremor.run_batch --env prod --workers 4   # the whole cohort; rerun to resume
+```
+
+Records that fail after retries are listed in `data/batch_failures.csv` and tried again on the next run.

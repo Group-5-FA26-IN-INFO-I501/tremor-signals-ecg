@@ -18,6 +18,7 @@ What it does NOT do (on purpose):
 from __future__ import annotations
 
 import argparse
+import csv
 import sys
 from pathlib import Path
 
@@ -51,6 +52,9 @@ PROD_TARGET_TABLE = {
 }
 
 
+OPEN_PIECES = ("records", "machine")  # open-access MIMIC-IV-ECG files, no credentialing needed
+
+
 class BootstrapError(RuntimeError):
     """A step cannot continue; the message says what to do."""
 
@@ -70,6 +74,26 @@ def missing_files(files: dict[str, Path]) -> list[str]:
 def prod_plan(counts: dict[str, int | None]) -> list[str]:
     """Which prod pieces still need loading, given row counts per table (None or 0 means empty)."""
     return [piece for piece, table in PROD_TARGET_TABLE.items() if not counts.get(table)]
+
+
+def ecg_plan(counts: dict[str, int | None], expected: dict[str, int] | None = None) -> list[str]:
+    """Open ECG pieces that still need loading into prod: empty tables, and tables with fewer rows than the CSV.
+
+    Loads use INSERT IGNORE, so rerunning a partly loaded piece only adds the missing rows.
+    """
+    expected = expected or {}
+    out = []
+    for piece in OPEN_PIECES:
+        have = counts.get(PROD_TARGET_TABLE[piece]) or 0
+        if have == 0 or have < expected.get(piece, 0):
+            out.append(piece)
+    return out
+
+
+def csv_rows(path: Path) -> int:
+    """Data rows in a CSV (header excluded). Counts rows, not lines, so quoted line breaks are safe."""
+    with open(path, newline="") as f:
+        return max(sum(1 for _ in csv.reader(f)) - 1, 0)
 
 
 def envs_with_data(counts_by_env: dict[str, dict[str, int | None]]) -> list[str]:
@@ -217,6 +241,34 @@ def prod(confirm_credentialed: bool = False) -> str:
     return "done"
 
 
+def ecg() -> str:
+    """Load the open-access ECG files (record list, machine measurements) into the PROD tables. No credentials needed."""
+    counts = row_counts("prod")
+    if counts.get("ecg_records") is None:
+        raise BootstrapError("Prod tables are missing. Run the init step first (with --env both or --env prod).")
+    expected = {}
+    for piece in OPEN_PIECES:
+        path = Path(PROD_FILES[piece])
+        if counts.get(PROD_TARGET_TABLE[piece]) and path.exists():
+            expected[piece] = csv_rows(path)
+            print(f"{piece}: {counts[PROD_TARGET_TABLE[piece]]} rows in the table, {expected[piece]} in the CSV")
+    todo = ecg_plan(counts, expected)
+    if not todo:
+        print("open ECG files already loaded, skipping")
+        return "skipped: already loaded"
+    absent = missing_files({p: PROD_FILES[p] for p in todo})
+    if absent:
+        paths = "\n".join(f"  {p}: {PROD_FILES[p]}" for p in absent)
+        raise BootstrapError(f"Open ECG files are missing. Download them (see docs/BOOTSTRAP.md):\n{paths}")
+    print("loading into prod:", todo)
+    with get_conn("prod") as conn:
+        if "records" in todo:
+            load_full.load_records(conn)
+        if "machine" in todo:
+            load_full.load_machine(conn)
+    return "done"
+
+
 def build_cohorts(envs: list[str] | str | None = None) -> str:
     """Build the cohort table in each environment that has data. Prints group sizes only."""
     wanted = _envs(envs)
@@ -245,7 +297,7 @@ def summary(envs: list[str] | str | None = None) -> pd.DataFrame:
 
 # ---------- command line ----------
 
-STEP_ORDER = ["check", "init", "demo", "prod", "cohort", "summary"]
+STEP_ORDER = ["check", "init", "demo", "ecg", "prod", "cohort", "summary"]
 DEFAULT_STEPS = ["check", "init", "demo", "cohort", "summary"]
 
 
@@ -254,6 +306,7 @@ def run(steps: list[str], env: str = "both", confirm_credentialed: bool = False)
         "check": check,
         "init": lambda: init(env),
         "demo": demo,
+        "ecg": ecg,
         "prod": lambda: prod(confirm_credentialed),
         "cohort": lambda: build_cohorts(env),
         "summary": lambda: summary(env),
@@ -276,7 +329,7 @@ def main() -> int:
     ap.add_argument("--confirm-credentialed", action="store_true",
                     help="I am credentialed, signed the DUA, and everyone with access to tremor_prod is too")
     ap.add_argument("--env", choices=[*ENVS, "both"], default=None,
-                    help="for init, cohort and summary (default: demo, or both with --prod)")
+                    help="for init, cohort and summary (default: demo, or both with the ecg or prod step)")
     ap.add_argument("--list", action="store_true", help="show the steps and exit")
     a = ap.parse_args()
     if a.list:
@@ -286,7 +339,7 @@ def main() -> int:
     steps = list(a.steps or DEFAULT_STEPS)
     if a.prod and "prod" not in steps:
         steps.append("prod")
-    env = a.env or ("both" if "prod" in steps else "demo")
+    env = a.env or ("both" if {"ecg", "prod"} & set(steps) else "demo")
     return run(steps, env, a.confirm_credentialed)
 
 

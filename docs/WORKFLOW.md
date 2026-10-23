@@ -52,6 +52,6 @@ flowchart LR
 | Download | PhysioNet URLs | files in `data/` | `download.py` | checksums pass |
 | Load | CSVs | MySQL tables | `load_demo.py` | row counts match |
 | Cohort | MySQL tables | `cohort` | `cohort.py` | case/control counts logged |
-| Features | WFDB records | `tremor_features` | `features.py`, `run_demo.py` | 12 leads x N ECGs |
+| Features | WFDB records | `tremor_features` | `features.py`, `run_demo.py`, `run_batch.py` | 12 leads x N ECGs |
 | Model | feature tables | metrics | `train.py` (planned) | held-out AUROC reported |
 | Report | metrics | slides, paper | team | A vs B comparison written |

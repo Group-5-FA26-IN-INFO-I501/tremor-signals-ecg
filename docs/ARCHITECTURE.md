@@ -63,14 +63,18 @@ chooses the database; every script takes `--env demo|prod`. Prod cohort queries 
 |---|---|---|---|
 | `db.py` | Connection settings from env/`.env` or the class credentials file, table prefixes (`tbl`, `render`), `get_conn`, `query`, `run_sql_file`, `fetch_df`, `insert_df` (INSERT IGNORE, chunked) | yes | no |
 | `dbinfo.py` | Connection diagnosis: settings source, user, visible databases, grants (no secrets), tables | yes | no |
-| `bootstrap.py` | Idempotent setup steps: check, init, demo, prod, cohort, summary (script and `notebooks/00_setup.ipynb`) | yes | demo download only |
+| `bootstrap.py` | Idempotent setup steps: check, init, demo, ecg (open files), prod, cohort, summary (script and `notebooks/00_setup.ipynb`) | yes | demo download only |
 | `download.py` | Download demo files, SHA256 check against `SHA256SUMS.txt` | no | yes |
 | `init_db.py` | Create the databases if missing and apply the identical schema for each environment | yes | no |
+| `check_ecg_files.py` | Compare the downloaded ECG CSV headers and data dictionary with our table columns (names only) | yes | no |
+| `verify_ecg.py` | After loading: row counts, unmatched ids, `rr_interval` and QRS ranges, empty shares (aggregates only, warns on odd values) | yes | no |
 | `load_full.py` | Load record_list, machine_measurements, Ext-ICD (context + exploded diagnoses) into prod | yes | no |
 | `load_demo.py` | Apply `sql/schema.sql`, load CSVs | yes | no |
 | `cohort.py` | Find cases, exclude confounders, match controls (sex, age within 5 y, up to 3:1), write `cohort` | yes | no |
 | `features.py` | R-peak detection, median-beat subtraction, Welch PSD, 3 to 12 Hz band power per lead | no | only via `record_features(pn_dir=...)` |
 | `tabular.py` | Machine-measurement features: `derive_features` (heart rate, PR, P duration, QRS, QT, Bazett QTc in ms, axes; implausible values become NaN), `flag_reports` (automated report text flags for exclusion and sensitivity checks only), `assemble` (X, y, patient groups; raises on a repeated subject_id), `load_tabular` | yes (`load_tabular` only) | no |
+| `summary.py` | Reporting tables: `table1` (median [IQR] or n (%) for cases vs controls, with standardized mean difference and missing counts) and `flow_table` (CONSORT-style counts and rows removed per step) | no | no |
+| `run_batch.py` | Resumable batch of waveform features for the cohort: chunked writes, parallel fetches, retries, failed records logged to `data/batch_failures.csv`, `--dry-run` | yes | yes |
 | `run_demo.py` | Read cohort or any ECGs, stream WFDB records, write `tremor_features` | yes | yes |
 
 Planned: `train.py`, `evaluate.py`.

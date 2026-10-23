@@ -57,3 +57,21 @@ def test_notebook_output_check():
     assert notebook_has_outputs(json.dumps(dirty_out))
     assert notebook_has_outputs(json.dumps(dirty_count))
     assert notebook_has_outputs("not json")
+
+
+def test_ecg_plan_only_open_pieces():
+    assert bootstrap.ecg_plan({}) == ["records", "machine"]
+    assert bootstrap.ecg_plan({"ecg_records": 5}) == ["machine"]
+    assert bootstrap.ecg_plan({"ecg_records": 5, "machine_measurements": 5}) == []
+
+
+def test_ecg_plan_reloads_partial_tables():
+    counts = {"ecg_records": 90, "machine_measurements": 100}
+    assert bootstrap.ecg_plan(counts, {"records": 100, "machine": 100}) == ["records"]
+    assert bootstrap.ecg_plan(counts, {"records": 90, "machine": 100}) == []
+
+
+def test_csv_rows_counts_rows_not_lines(tmp_path):
+    p = tmp_path / "f.csv"
+    p.write_text('a,b\n1,"x\ny"\n2,z\n')
+    assert bootstrap.csv_rows(p) == 2
