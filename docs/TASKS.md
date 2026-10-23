@@ -13,7 +13,7 @@ Owner names are placeholders. Update status as work moves.
 | 7 | Add pacemaker and missing-lead exclusions to cohort | technical member | open | 5, 6 |
 | 8 | Tabular feature builder (`tabular.py`); `tabular.py` written and unit tested (brief `docs/briefs/001-tabular.md`); still to do: verify `UNIT_MS`, run `load_tabular` against prod | technical member | in progress | 6 |
 | 9 | Train/evaluate models (`train.py`, `evaluate.py`) | technical lead | open | 7, 8 |
-| 10 | Table 1 (cohort characteristics) and CONSORT-style flow | health science | open | 7 |
+| 10 | Table 1 (cohort characteristics) and CONSORT-style flow; `summary.py` (`table1`, `flow_table`) written and unit tested; still to do: feed it the real cohort and the step counts from `cohort.py` | health science | in progress | 7 |
 | 11 | Results interpretation, limitations, ethics section | all | open | 9 |
 | 12 | Final slides and report assembly | all | open | 11 |
 | 13 | Shared database: demo and prod are separated by table prefix (done in code). Confirm with the instructor or admin who can read the `prod_*` tables and ask for table-level grants for credentialed accounts before loading credentialed data | technical lead | open | none |
