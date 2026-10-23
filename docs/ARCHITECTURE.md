@@ -66,6 +66,7 @@ chooses the database; every script takes `--env demo|prod`. Prod cohort queries 
 | `bootstrap.py` | Idempotent setup steps: check, init, demo, ecg (open files), prod, cohort, summary (script and `notebooks/00_setup.ipynb`) | yes | demo download only |
 | `download.py` | Download demo files, SHA256 check against `SHA256SUMS.txt` | no | yes |
 | `init_db.py` | Create the databases if missing and apply the identical schema for each environment | yes | no |
+| `repair_download.py` | Repair a damaged download by comparing the bad rows with the server's bytes (range requests); prints offsets only | yes | yes |
 | `check_ecg_files.py` | Compare the downloaded ECG CSV headers and data dictionary with our table columns (names only) | yes | no |
 | `verify_ecg.py` | After loading: row counts, unmatched ids, `rr_interval` and QRS ranges, empty shares (aggregates only, warns on odd values) | yes | no |
 | `check_diag_file.py` | Format check of the Ext-ICD file (column names, code shapes, `parse_code_list` coverage); prints no rows | yes | no |

@@ -75,6 +75,8 @@ If a load stops partway, run the `ecg` step again: it compares each table with i
 To load just one open file (for example `record_list.csv` while the other is still downloading), use
 `python -m tremor.load_full --only records`. Only the Ext-ICD pieces (`context`, `diagnosis`) need `--confirm-credentialed`.
 
+If the load fails with "Expected 33 fields", the download is damaged (right size, wrong bytes, often from two `wget`s writing one file). Run `python -m tremor.repair_download` for a report and `python -m tremor.repair_download patch` to fix just the damaged bytes.
+
 The waveform tree (`files/`, about 90 GB) is not needed for the tabular load.
 
 ## Typical first run
