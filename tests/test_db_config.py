@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 import pytest
 
 from check_no_data import bad_paths
@@ -118,28 +121,42 @@ def test_render_fills_placeholders(clean, monkeypatch):
 
 
 def test_sql_files_and_cohort_queries_render_for_both_envs(clean, monkeypatch):
-    from pathlib import Path
     from tremor import cohort
     monkeypatch.setenv("MYSQL_DATABASE_DEMO", "same_db")
     monkeypatch.setenv("MYSQL_DATABASE_PROD", "same_db")
     sql_dir = Path(__file__).resolve().parents[1] / "sql"
-    import re
     for env in ("demo", "prod"):
-        created = []
+        # ecg_diagnosis is declared in both schema files; the second CREATE IF NOT EXISTS is a
+        # no-op, so compare the set of tables rather than the number of declarations.
+        created = set()
         for f in db.SCHEMA_FILES:
             text = db.render((sql_dir / f).read_text(), env)
             assert "{" not in text
-            created += re.findall(r"CREATE TABLE IF NOT EXISTS (\w+) \(", text)
-        assert sorted(created) == sorted(f"{env}_{t}" for t in db.TABLES)
+            created.update(re.findall(r"CREATE TABLE IF NOT EXISTS (\w+) \(", text))
+        assert created == {f"{env}_{t}" for t in db.TABLES}
         for q in cohort.queries(env):
             text = db.render(q, env)
             assert "{" not in text
             assert f" {env}_" in text  # at least one prefixed table, no bare ones left
     # a bare, unprefixed table name must not appear after FROM/JOIN in the rendered prod queries
-    import re
     for q in cohort.queries("prod"):
         for name in re.findall(r"(?:FROM|JOIN)\s+(\w+)", db.render(q, "prod")):
             assert name.startswith("prod_")
+
+
+def test_ecg_diagnosis_declared_identically_in_both_schema_files():
+    sql_dir = Path(__file__).resolve().parents[1] / "sql"
+
+    def definition(path: Path) -> str:
+        text = path.read_text()
+        match = re.search(r"CREATE TABLE IF NOT EXISTS \{ecg_diagnosis\} \((.*?)\);", text, re.S)
+        assert match, f"{path.name} does not declare {{ecg_diagnosis}}"
+        return re.sub(r"\s+", " ", match.group(1)).strip()
+
+    a = definition(sql_dir / "schema.sql")
+    b = definition(sql_dir / "schema_full.sql")
+    assert a == b
+    assert "icd_version" in a
 
 
 def test_unsafe_database_name_rejected(clean, monkeypatch):

@@ -49,13 +49,16 @@ CREATE TABLE IF NOT EXISTS {ecg_context} (
   INDEX idx_ctx_subject (subject_id)
 );
 
--- Diagnosis lists from Ext-ICD split to one code per row (credentialed)
+-- Ext-ICD diagnosis lists split to one code per row (credentialed; the demo copy stays empty).
+-- Also declared in the other schema file; both files are applied to both environments, so keep
+-- the definitions identical (CREATE TABLE IF NOT EXISTS makes the later one a no-op).
 CREATE TABLE IF NOT EXISTS {ecg_diagnosis} (
-  study_id   INT NOT NULL,
-  subject_id INT NOT NULL,
-  icd_code   VARCHAR(12) NOT NULL,
-  source     VARCHAR(20) NOT NULL,   -- ed_diag_ed | ed_diag_hosp | hosp_diag_hosp
-  PRIMARY KEY (study_id, icd_code, source),
-  INDEX idx_diag_code (icd_code),
-  INDEX idx_diag_subject (subject_id)
+  study_id    INT NOT NULL,
+  subject_id  INT NOT NULL,
+  icd_code    VARCHAR(12) NOT NULL,   -- code without dots, e.g. G20 or 3320
+  icd_version TINYINT NOT NULL,       -- 9 or 10
+  source      VARCHAR(20) NOT NULL,   -- ed_diag_ed | ed_diag_hosp | hosp_diag_hosp
+  PRIMARY KEY (study_id, icd_code, icd_version, source),
+  INDEX idx_ecg_diag_code (icd_code),
+  INDEX idx_ecg_diag_subject (subject_id)
 );

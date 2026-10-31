@@ -66,7 +66,7 @@ chooses the database; every script takes `--env demo|prod`. Prod cohort queries 
 | `bootstrap.py` | Idempotent setup steps: check, init, demo, prod, cohort, summary (script and `notebooks/00_setup.ipynb`) | yes | demo download only |
 | `download.py` | Download demo files, SHA256 check against `SHA256SUMS.txt` | no | yes |
 | `init_db.py` | Create the databases if missing and apply the identical schema for each environment | yes | no |
-| `load_full.py` | Load record_list, machine_measurements, Ext-ICD (context + exploded diagnoses) into prod | yes | no |
+| `load_full.py` | Load record_list, machine_measurements, Ext-ICD (context + exploded diagnoses with `icd_version`) into prod | yes | no |
 | `load_demo.py` | Apply `sql/schema.sql`, load CSVs | yes | no |
 | `cohort.py` | Find cases, exclude confounders, match controls (sex, age within 5 y, up to 3:1), write `cohort` | yes | no |
 | `features.py` | R-peak detection, median-beat subtraction, Welch PSD, 3 to 12 Hz band power per lead | no | only via `record_features(pn_dir=...)` |
@@ -91,8 +91,8 @@ Planned: `train.py`, `evaluate.py`.
 - `UNIT_MS` in `tabular.py` is 1.0 and has not been verified against the MIMIC-IV-ECG documentation; if the interval columns are sample indices at 500 Hz it must be 2.0. `load_tabular` has not been tested against a database.
 
 ## Full-data extension points
-1. Add `machine_measurements` and `ecg_diagnosis` tables to `sql/schema.sql`.
-2. Loader that splits Ext-ICD diagnosis lists into one code per row.
+1. Add `machine_measurements` to `sql/schema.sql` (`ecg_diagnosis` is now in both schema files).
+2. Done: `load_full.explode_diagnoses` splits Ext-ICD diagnosis lists into one code per row with `icd_version`.
 3. Point `CASE_SQL` and `EXCLUDE_SQL` in `cohort.py` at `ecg_diagnosis` and restrict to ED/hospital ECGs.
 4. Add pacemaker and missing-lead exclusions.
 5. Parallelize feature extraction (per-record, pure function, safe to multiprocess).
