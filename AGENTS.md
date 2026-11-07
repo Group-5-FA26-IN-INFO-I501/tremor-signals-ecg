@@ -1,4 +1,4 @@
-# AGENTS.md (read this first, humans and LLMs)
+# AGENTS.md (read this first, humans and coding agents)
 
 Project: **Hidden Tremor Signals in Routine ECGs**. Binary classification of Parkinson's disease
 (ICD-10 G20, ICD-9 332.0) vs matched controls using tabular ECG measurements and waveform tremor
@@ -12,6 +12,17 @@ features (3 to 12 Hz). Course group project, MS Health Informatics, IU Indianapo
 3. Do not invent clinical claims. This is a research exercise, not a diagnostic tool.
 4. Split train/test by **patient**, never by ECG row. One ECG per patient in the cohort.
 5. No em dashes in prose or comments (team style).
+
+## Coding agents
+These rules apply to every coding agent and chat tool, whichever model or vendor runs it. This file is the
+only place agent rules live. Tool-specific files (for example `CLAUDE.md`) only point here; do not add rules to them.
+- Do not read `data/`, `.env` or any `*mysql-password*` file. Add them to your tool's ignore or deny list.
+- Do not run any module that downloads data, reads files under `data/` or connects to the database (for example
+  `download`, `load_demo`, `load_full`, `bootstrap`, `init_db`, `cohort`, `run_demo`, `dbinfo`). A human runs those
+  and shares only aggregate, non-identifying results. `pytest` is fine; tests need no data or database.
+- Run `pytest` and read the diff yourself. Do not trust an agent's report that tests pass or files changed.
+- Keep personal agent setup (model choice, local configs, scratch tools) out of the repo, for example in
+  `.git/info/exclude` or a `*.local.*` file.
 
 ## Stack
 Python 3.11+, MySQL 8, `mysql-connector-python`, pandas, numpy, scipy, wfdb, scikit-learn, pytest.

@@ -21,7 +21,8 @@ python -m compileall -q src
 - Keep notebooks for exploration; move reusable logic to `src/tremor/`.
 - Clear notebook outputs before committing. Outputs can hold query results, and the PR check rejects them.
 
-## Using an LLM on this repo
+## Using a coding agent on this repo
+Any model or tool is fine. The rules are the same for all of them and live in `AGENTS.md`.
 1. Point it at `AGENTS.md` and the specific docs for your task.
 2. Never give it real data (see `docs/DATA_GOVERNANCE.md`).
 3. Ask it to write tests first or alongside code; run them yourself.
