@@ -56,7 +56,8 @@ Demo data is open. The credentialed tables (MIMIC-IV-ECG-Ext-ICD, MIMIC-IV) may 
 credentialed members (see docs/DATA_GOVERNANCE.md). Do not commit data (`data/` and `*.csv` are git-ignored),
 share it in team channels, or paste it into online AI tools.
 
-## Next (full data)
-Add `machine_measurements` and `ecg_diagnosis` tables (split the Ext-ICD diagnosis lists, one code per row),
-point `cohort.py` at `ecg_diagnosis`, then train logistic regression / gradient boosting with
-patient-level held-out evaluation, comparing tabular-only vs tabular + waveform features.
+## Next
+The full-data tables (`machine_measurements`, `ecg_diagnosis`) and their loader exist and wait for credentialed access.
+Meanwhile the analysis modules (tabular features, tremor summary, statistics, models, figures) are built on a
+synthetic analysis table; pick a task in `docs/assignments/README.md`. Remaining steps and blockers:
+`docs/COMPLETION_PLAN.md`.

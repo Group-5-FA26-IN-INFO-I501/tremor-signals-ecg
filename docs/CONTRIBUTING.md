@@ -3,14 +3,14 @@
 ## Git workflow
 Full rules and everyday commands: `docs/GIT_STRATEGY.md`. Interim tasks to pick from: `docs/assignments/README.md`.
 - `main` is always runnable and tested. Work on branches named `<initials>/<short-topic>`.
-- One concern per PR. Request review from one teammate. The technical lead merges.
+- One concern per PR. Braxton (technical lead) reviews and merges with Squash and merge; do not merge your own PR.
 - Commit messages: imperative, short subject, optional body. Example: `Add pacemaker exclusion to cohort`.
 
 ## Before opening a PR
 ```bash
-export PYTHONPATH=src
+export PYTHONPATH=src:tools
 pytest -q
-python -m compileall -q src
+python -m compileall -q src tools
 ```
 - Update the matching file in `docs/`.
 - Confirm no data, `.env`, or patient identifiers are in the diff (`git diff --stat`, then skim).
@@ -31,7 +31,8 @@ Any model or tool is fine. The rules are the same for all of them and live in `A
 5. Prompt starter: "Read AGENTS.md and docs/ARCHITECTURE.md. Task: <task>. Do not use real patient data. Add tests."
 
 ## Issue and task hygiene
-Track work in `docs/TASKS.md` or the repo issue tracker. Mark owner, status, and blockers.
+Interim tasks are GitHub issues: claim one by assigning yourself, and close it from your PR with `Closes #<issue>`
+(see `docs/assignments/README.md`). `docs/TASKS.md` is the overview; the issue assignee is the owner.
 
 ## Pull requests
 See `docs/PR_REVIEW.md`. Every PR gets automated checks on GitHub and a human approval before merge.

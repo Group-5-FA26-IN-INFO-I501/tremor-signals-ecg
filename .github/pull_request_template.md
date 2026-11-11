@@ -1,8 +1,12 @@
 ## What this changes
-<!-- One or two sentences. Link the task in docs/TASKS.md. -->
+<!-- One or two sentences. Which brief or task card? -->
+
+Closes #<!-- issue number -->
 
 ## How I checked it
-- [ ] `pytest` passes locally
+- [ ] `pytest -q` passes locally (no "failed"; paste the last line below)
+- [ ] I did not edit any test to make it pass
+- [ ] I created or changed only the files my task card lists
 - [ ] I added or updated a test for changed behavior
 - [ ] I updated the matching file in `docs/`
 

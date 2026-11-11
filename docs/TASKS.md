@@ -8,15 +8,15 @@ GitHub issue (see `docs/assignments/README.md`); the issue assignee is the owner
 | 1 | Complete PhysioNet credentialing + CITI training | everyone | open | none |
 | 2 | Set up local MySQL and run demo pipeline end to end | technical lead | open | none |
 | 3 | Verify `record_list.csv` columns and fix loader if needed | technical lead | open | 2 |
-| 4 | Literature review: ECG and Parkinson's, tremor frequency, autonomic findings | clinical members | open | none |
+| 4 | Literature review: ECG and Parkinson's, tremor frequency, autonomic findings; background references are collected under row 19 (#19) | clinical members | open | none |
 | 5 | Confirm ICD code lists and exclusion rules (clinical review) | pharmacy, dentistry, biology | open | 4 |
 | 6 | Run `python -m tremor.bootstrap`, download the credentialed files, then `--prod --confirm-credentialed` (see `docs/BOOTSTRAP.md`); check Ext-ICD list-cell format against `parse_code_list` | technical lead | blocked by 1 | 1 |
 | 7 | Add pacemaker and missing-lead exclusions to cohort | technical member | open | 5, 6 |
 | 8 | Tabular feature builder (`tabular.py`); `tabular.py` written and unit tested (brief `docs/briefs/001-tabular.md`); still to do: verify `UNIT_MS`, run `load_tabular` against prod | technical member | superseded by briefs 001 to 005 | 6 |
 | 9 | Train/evaluate models (`train.py`, `evaluate.py`) | technical lead | superseded by briefs 001 to 005 | 7, 8 |
-| 10 | Table 1 (cohort characteristics) and CONSORT-style flow | health science | open | 7 |
+| 10 | Table 1 (cohort characteristics) and CONSORT-style flow on real data; the code is rows 15 (`stats.py`) and 18 (`plots.py`), this row fills in the real counts | health science | open | 7, 15, 18 |
 | 11 | Results interpretation, limitations, ethics section | all | open | 9 |
-| 12 | Final slides and report assembly | all | open | 11 |
+| 12 | Final slides and report assembly, starting from the scaffold and outline in row 19 | all | open | 11, 19 |
 | 13 | Shared database: demo and prod are separated by table prefix (done in code). Confirm with the instructor or admin who can read the `prod_*` tables and ask for table-level grants for credentialed accounts before loading credentialed data | technical lead | open | none |
 | 14 | Tabular features and report flags (`docs/briefs/001-tabular.md`, task card 001) | anyone: claim the GitHub issue | open | none |
 | 15 | Case versus control statistics (`docs/briefs/002-stats.md`, task card 002) | anyone: claim the GitHub issue | open | none |
