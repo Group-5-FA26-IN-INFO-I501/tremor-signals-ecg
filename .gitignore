@@ -13,3 +13,8 @@ __pycache__/
 
 # personal scratch notebooks (copies you run and keep outputs in)
 notebooks/scratch_*.ipynb
+
+# Generated outputs (synthetic or real). Never commit them.
+reports/tables/
+reports/results/
+reports/figures/

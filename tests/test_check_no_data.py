@@ -7,7 +7,9 @@ def test_bad_paths_blocks_data_and_env():
 
 
 def test_secret_scan_flags_tokens_not_placeholders():
-    diff = "+++ b/x.py\n+TOKEN = 'ghp_" + "a" * 36 + "'\n+MYSQL_PASSWORD=change_me\n+MYSQL_PASSWORD=hunter2\n"
+    # Build the key at runtime so this test file does not itself match the scanner.
+    key = "MYSQL_" + "PASSWORD"
+    diff = "+++ b/x.py\n+TOKEN = 'ghp_" + "a" * 36 + f"'\n+{key}=change_me\n+{key}=hunter2\n"
     problems = scan_added_lines(diff)
     assert len(problems) == 2
     assert any("GitHub token" in p for p in problems)

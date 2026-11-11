@@ -42,6 +42,11 @@ Python 3.11+, MySQL 8, `mysql-connector-python`, pandas, numpy, scipy, wfdb, sci
 | Database login, `query()`, troubleshooting | `docs/DB_CONNECTION.md`, `notebooks/01_connect.ipynb` |
 | Server setup and data loading | `docs/BOOTSTRAP.md`, `notebooks/00_setup.ipynb` |
 | PR checks and branch protection | `docs/PR_REVIEW.md` |
+| Interim tasks (pick one, claim it on GitHub Issues) | `docs/assignments/README.md` |
+| The analysis table and its synthetic version | `docs/ANALYSIS_TABLE.md`, `src/tremor/analysis_table.py`, `src/tremor/synthetic.py` |
+| Git branches, commits, pull requests | `docs/GIT_STRATEGY.md` |
+| Steps to finish and blockers | `docs/COMPLETION_PLAN.md` |
+| Working before credentialed data | `docs/OFFLINE_DEVELOPMENT.md` |
 
 ## Commands
 ```bash
@@ -53,6 +58,7 @@ python -m tremor.download               # demo data (needs internet)
 python -m tremor.load_demo              # schema + CSVs into MySQL
 python -m tremor.cohort                 # build cohort table
 python -m tremor.run_demo --limit 20 --all-ecgs
+python tools/llm_bundle.py docs/briefs/002-stats.md   # one-file prompt for any chat LLM
 ```
 
 ## Conventions for code changes
@@ -62,8 +68,10 @@ python -m tremor.run_demo --limit 20 --all-ecgs
 - Pure functions for signal and matching code so they can be tested with synthetic signals.
 - Add or update a test in `tests/` for every behavior change. Tests must not need network or a database.
 - Small PRs, one concern each. Update the relevant doc in `docs/` in the same PR.
+- Analysis code (statistics, models, figures) takes the analysis table as input and is tested on
+  `tremor.synthetic.make_analysis_table()`.
+- Acceptance tests in `tests/` define done for each brief. Never edit a test to make it pass; change the code.
 
 ## Status
-Demo scaffold works offline-tested only. Environments: demo (open) and prod (credentialed). The course hub gives one shared database, so tables are prefixed `demo_` / `prod_` (see `docs/DB_CONNECTION.md`). The 100-patient clinical demo likely has few or no
-Parkinson's cases, so demo results are not meaningful. Full-data work (Ext-ICD, machine measurements,
-classifiers) is not built yet; see `docs/TASKS.md`.
+Waiting for PhysioNet credentialed access. Demo data is loaded in the shared database (`demo_` tables). Interim work
+runs on the synthetic analysis table; see `docs/assignments/README.md`.

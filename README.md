@@ -47,7 +47,8 @@ pytest                                       # offline unit tests
 
 ## Layout
 - `sql/schema.sql` tables (patients, admissions, diagnoses_icd, ecg_records, cohort, tremor_features)
-- `src/tremor/db.py` mysql-connector helper (reads the class credentials file or `.env`); `dbinfo.py`; `bootstrap.py`; `download.py`; `load_demo.py`; `cohort.py`; `features.py`; `run_demo.py`
+- `src/tremor/db.py` mysql-connector helper (reads the class credentials file or `.env`); `dbinfo.py`; `bootstrap.py`; `download.py`; `load_demo.py`; `cohort.py`; `features.py`; `run_demo.py`; `analysis_table.py`; `synthetic.py`
+- `docs/assignments/` interim tasks to pick from (claimed on GitHub Issues); `docs/briefs/` precise coding briefs
 - `tests/` signal and matching tests using synthetic signals (no data needed)
 
 ## Data rules

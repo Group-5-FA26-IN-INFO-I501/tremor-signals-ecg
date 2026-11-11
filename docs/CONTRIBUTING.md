@@ -1,6 +1,7 @@
 # Contributing
 
 ## Git workflow
+Full rules and everyday commands: `docs/GIT_STRATEGY.md`. Interim tasks to pick from: `docs/assignments/README.md`.
 - `main` is always runnable and tested. Work on branches named `<initials>/<short-topic>`.
 - One concern per PR. Request review from one teammate. The technical lead merges.
 - Commit messages: imperative, short subject, optional body. Example: `Add pacemaker exclusion to cohort`.

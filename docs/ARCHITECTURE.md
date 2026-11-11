@@ -70,10 +70,11 @@ chooses the database; every script takes `--env demo|prod`. Prod cohort queries 
 | `load_demo.py` | Apply `sql/schema.sql`, load CSVs | yes | no |
 | `cohort.py` | Find cases, exclude confounders, match controls (sex, age within 5 y, up to 3:1), write `cohort` | yes | no |
 | `features.py` | R-peak detection, median-beat subtraction, Welch PSD, 3 to 12 Hz band power per lead | no | only via `record_features(pn_dir=...)` |
-| `tabular.py` | Machine-measurement features: `derive_features` (heart rate, PR, P duration, QRS, QT, Bazett QTc in ms, axes; implausible values become NaN), `flag_reports` (automated report text flags for exclusion and sensitivity checks only), `assemble` (X, y, patient groups; raises on a repeated subject_id), `load_tabular` | yes (`load_tabular` only) | no |
 | `run_demo.py` | Read cohort or any ECGs, stream WFDB records, write `tremor_features` | yes | yes |
 
-Planned: `train.py`, `evaluate.py`.
+Built offline on synthetic data: `analysis_table.py` (column names and `validate_analysis_table`), `synthetic.py` (fake analysis table for tests).
+
+Planned, each with a brief in `docs/briefs/` and an acceptance test that skips until the file exists: `tabular.py` (001), `stats.py` (002), `waveform_summary.py` (003), `modeling.py` (004), `plots.py` (005). Integration: `build_table.py`.
 
 ## Key design decisions
 - **MySQL driver, not an ORM.** Plain `mysql-connector-python` with parameterized SQL, as the team requested.
@@ -88,7 +89,7 @@ Planned: `train.py`, `evaluate.py`.
 - R-peak detector is simple; poor-quality ECGs may produce a fallback (mean removal only).
 - The demo cannot validate clinical signal; it only exercises code.
 - Live MySQL and PhysioNet paths have not been integration tested by the author.
-- `UNIT_MS` in `tabular.py` is 1.0 and has not been verified against the MIMIC-IV-ECG documentation; if the interval columns are sample indices at 500 Hz it must be 2.0. `load_tabular` has not been tested against a database.
+- `UNIT_MS` (brief 001, `tabular.py`) is 1.0 and has not been verified against the MIMIC-IV-ECG documentation; if the interval columns are sample indices at 500 Hz it must be 2.0.
 
 ## Full-data extension points
 1. Add `machine_measurements` and `ecg_diagnosis` tables to `sql/schema.sql`.
