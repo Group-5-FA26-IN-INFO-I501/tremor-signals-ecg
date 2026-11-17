@@ -1,8 +1,9 @@
 """Build the Parkinson's vs matched-control cohort.
 
 Cases: any hospital diagnosis ICD-10 G20* or ICD-9 332.0 (stored as '3320').
-Controls: no G20/332.x/G25.0 (essential tremor) code, matched on sex and age
-(+/- AGE_TOL years), up to RATIO controls per case. One ECG per patient (earliest).
+Controls: no code for Parkinson's, other extrapyramidal and movement disorders, or essential tremor:
+ICD-10 G20* or G25* (G25* includes G25.0 essential tremor), ICD-9 332* or 333.1 (stored as '3331').
+Matched on sex and age (+/- AGE_TOL years), up to RATIO controls per case. One ECG per patient (earliest).
 ECGs with no recorded sex or age are dropped before matching, for cases and controls alike.
 """
 from __future__ import annotations
