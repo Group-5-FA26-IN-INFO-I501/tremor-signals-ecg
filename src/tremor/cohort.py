@@ -1,8 +1,11 @@
 """Build the Parkinson's vs matched-control cohort.
 
-Cases: any hospital diagnosis ICD-10 G20* or ICD-9 332.0 (stored as '3320').
+Cases: a Parkinson's diagnosis code.
+  demo: any MIMIC-IV hospital diagnosis ICD-10 G20* or ICD-9 332.0 (stored as '3320').
+  prod: any ICD-10 G20* in the Ext-ICD ED or hospital diagnosis lists (Ext-ICD has no ICD-9 codes).
 Controls: no code for Parkinson's, other extrapyramidal and movement disorders, or essential tremor:
-ICD-10 G20* or G25* (G25* includes G25.0 essential tremor), ICD-9 332* or 333.1 (stored as '3331').
+ICD-10 G20* or G25* (G25* includes G25.0 essential tremor), plus in demo ICD-9 332* or 333.1 (stored as '3331').
+In prod, cases and controls both come from ECGs taken in the ED or during a hospital stay.
 Matched on sex and age (+/- AGE_TOL years), up to RATIO controls per case. One ECG per patient (earliest).
 ECGs with no recorded sex or age are dropped before matching, for cases and controls alike.
 """
