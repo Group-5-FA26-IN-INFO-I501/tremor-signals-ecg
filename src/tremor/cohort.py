@@ -3,7 +3,7 @@
 Cases: any hospital diagnosis ICD-10 G20* or ICD-9 332.0 (stored as '3320').
 Controls: no G20/332.x/G25.0 (essential tremor) code, matched on sex and age
 (+/- AGE_TOL years), up to RATIO controls per case. One ECG per patient (earliest).
-ECGs with no recorded sex are dropped before matching, for cases and controls alike.
+ECGs with no recorded sex or age are dropped before matching, for cases and controls alike.
 """
 from __future__ import annotations
 
@@ -34,10 +34,16 @@ JOIN (SELECT subject_id, MIN(ecg_time) t FROM {ecg_records} GROUP BY subject_id)
 """
 
 
-def drop_missing_sex(ecg: pd.DataFrame) -> pd.DataFrame:
-    """Remove ECGs with no recorded sex. They cannot be matched on sex, so they leave the cohort entirely."""
+def drop_unmatchable(ecg: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+    """Remove ECGs with no recorded sex or age. They cannot be matched, so they leave the cohort entirely.
+
+    Returns the kept rows and counts {"no_sex": n, "no_age": n}. A row missing both is counted in both.
+    """
     sex = ecg["gender"]
-    return ecg[sex.notna() & (sex.astype(str).str.strip() != "")]
+    has_sex = sex.notna() & (sex.astype(str).str.strip() != "")
+    has_age = pd.to_numeric(ecg["age"], errors="coerce").notna()
+    counts = {"no_sex": int((~has_sex).sum()), "no_age": int((~has_age).sum())}
+    return ecg[has_sex & has_age], counts
 
 
 def match_controls(cases: pd.DataFrame, pool: pd.DataFrame, ratio=RATIO, tol=AGE_TOL, seed=0) -> pd.DataFrame:
@@ -94,8 +100,9 @@ def build(conn, env: str = "demo") -> pd.DataFrame:
     excl = set(fetch_df(conn, render(excl_sql, env)).get("subject_id", []))
     print(f"[{env}] candidate ECGs {len(ecg)}, case patients {len(case_ids)}, excluded patients {len(excl)}")
     n_before = len(ecg)
-    ecg = drop_missing_sex(ecg)
-    print(f"[{env}] dropped {n_before - len(ecg)} ECGs with no recorded sex")
+    ecg, missing = drop_unmatchable(ecg)
+    print(f"[{env}] dropped {n_before - len(ecg)} ECGs that cannot be matched "
+          f"(no sex {missing['no_sex']}, no age {missing['no_age']})")
     cases = ecg[ecg.subject_id.isin(case_ids)]
     pool = ecg[~ecg.subject_id.isin(excl)]
     cohort = match_controls(cases, pool)
