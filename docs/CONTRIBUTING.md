@@ -1,15 +1,16 @@
 # Contributing
 
 ## Git workflow
+Full rules and everyday commands: `docs/GIT_STRATEGY.md`. Interim tasks to pick from: `docs/assignments/README.md`.
 - `main` is always runnable and tested. Work on branches named `<initials>/<short-topic>`.
-- One concern per PR. Request review from one teammate. The technical lead merges.
+- One concern per PR. Braxton (technical lead) reviews and merges with Squash and merge; do not merge your own PR.
 - Commit messages: imperative, short subject, optional body. Example: `Add pacemaker exclusion to cohort`.
 
 ## Before opening a PR
 ```bash
-export PYTHONPATH=src
+export PYTHONPATH=src:tools
 pytest -q
-python -m compileall -q src
+python -m compileall -q src tools
 ```
 - Update the matching file in `docs/`.
 - Confirm no data, `.env`, or patient identifiers are in the diff (`git diff --stat`, then skim).
@@ -21,7 +22,8 @@ python -m compileall -q src
 - Keep notebooks for exploration; move reusable logic to `src/tremor/`.
 - Clear notebook outputs before committing. Outputs can hold query results, and the PR check rejects them.
 
-## Using an LLM on this repo
+## Using a coding agent on this repo
+Any model or tool is fine. The rules are the same for all of them and live in `AGENTS.md`.
 1. Point it at `AGENTS.md` and the specific docs for your task.
 2. Never give it real data (see `docs/DATA_GOVERNANCE.md`).
 3. Ask it to write tests first or alongside code; run them yourself.
@@ -29,7 +31,8 @@ python -m compileall -q src
 5. Prompt starter: "Read AGENTS.md and docs/ARCHITECTURE.md. Task: <task>. Do not use real patient data. Add tests."
 
 ## Issue and task hygiene
-Track work in `docs/TASKS.md` or the repo issue tracker. Mark owner, status, and blockers.
+Interim tasks are GitHub issues: claim one by assigning yourself, and close it from your PR with `Closes #<issue>`
+(see `docs/assignments/README.md`). `docs/TASKS.md` is the overview; the issue assignee is the owner.
 
 ## Pull requests
-See `docs/PR_REVIEW.md`. Every PR gets automated checks on GitHub, an advisory local-model review, and a human approval before merge.
+See `docs/PR_REVIEW.md`. Every PR gets automated checks on GitHub and a human approval before merge.

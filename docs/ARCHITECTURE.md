@@ -17,21 +17,28 @@ flowchart TB
   subgraph Ingest
     B1[download.py<br/>fetch + SHA256 verify]
     B2[load_demo.py<br/>CSV to MySQL]
+    B3[load_full.py<br/>full data to MySQL]
   end
   subgraph Storage[MySQL]
     C1[(patients, admissions,<br/>diagnoses_icd)]
     C2[(ecg_records)]
     C3[(cohort)]
     C4[(tremor_features)]
+    C5[(machine_measurements,<br/>ecg_diagnosis, ecg_context)]
   end
   subgraph Compute
     D1[cohort.py<br/>case/control + matching]
     D2[features.py<br/>beat removal + Welch band power]
     D3[run_demo.py<br/>orchestrates feature extraction]
   end
-  subgraph Modeling[Modeling - planned]
-    E1[train.py<br/>LR, gradient boosting]
-    E2[evaluate.py<br/>AUROC, sens, spec]
+  subgraph Analysis[Analysis - built and tested on the synthetic table now]
+    F1[tabular.py<br/>ECG features and report flags]
+    F2[waveform_summary.py<br/>tremor summary per ECG]
+    F3[build_table.py<br/>analysis table, one row per patient]
+    F4[synthetic.py<br/>fake analysis table, same columns]
+    E1[stats.py<br/>case vs control tables]
+    E2[modeling.py<br/>LR, gradient boosting, AUROC]
+    E3[plots.py<br/>report figures]
   end
   A1 --> B1
   A2 --> B1
@@ -45,11 +52,22 @@ flowchart TB
   C2 --> D3
   D3 --> D2
   D2 --> C4
-  C4 --> E1
-  C3 --> E1
-  E1 --> E2
-  A3 -.full mode.-> B1
-  A4 -.full mode.-> B1
+  A3 -.full mode.-> B3
+  A4 -.full mode.-> B3
+  B3 --> C5
+  C5 --> D1
+  C5 --> F1
+  C4 --> F2
+  C3 --> F3
+  F1 --> F3
+  F2 --> F3
+  F3 --> E1
+  F3 --> E2
+  F3 --> E3
+  F4 -.until access.-> E1
+  F4 -.until access.-> E2
+  F4 -.until access.-> E3
+  E2 --> E3
 ```
 
 ## Environments
@@ -70,10 +88,11 @@ chooses the database; every script takes `--env demo|prod`. Prod cohort queries 
 | `load_demo.py` | Apply `sql/schema.sql`, load CSVs | yes | no |
 | `cohort.py` | Find cases, exclude confounders, match controls (sex, age within 5 y, up to 3:1), write `cohort` | yes | no |
 | `features.py` | R-peak detection, median-beat subtraction, Welch PSD, 3 to 12 Hz band power per lead | no | only via `record_features(pn_dir=...)` |
-| `tabular.py` | Machine-measurement features: `derive_features` (heart rate, PR, P duration, QRS, QT, Bazett QTc in ms, axes; implausible values become NaN), `flag_reports` (automated report text flags for exclusion and sensitivity checks only), `assemble` (X, y, patient groups; raises on a repeated subject_id), `load_tabular` | yes (`load_tabular` only) | no |
 | `run_demo.py` | Read cohort or any ECGs, stream WFDB records, write `tremor_features` | yes | yes |
 
-Planned: `train.py`, `evaluate.py`.
+Built offline on synthetic data: `analysis_table.py` (column names and `validate_analysis_table`), `synthetic.py` (fake analysis table for tests).
+
+Planned, each with a brief in `docs/briefs/` and an acceptance test that skips until the file exists: `tabular.py` (001), `stats.py` (002), `waveform_summary.py` (003), `modeling.py` (004), `plots.py` (005). Integration: `build_table.py`.
 
 ## Key design decisions
 - **MySQL driver, not an ORM.** Plain `mysql-connector-python` with parameterized SQL, as the team requested.
@@ -88,7 +107,7 @@ Planned: `train.py`, `evaluate.py`.
 - R-peak detector is simple; poor-quality ECGs may produce a fallback (mean removal only).
 - The demo cannot validate clinical signal; it only exercises code.
 - Live MySQL and PhysioNet paths have not been integration tested by the author.
-- `UNIT_MS` in `tabular.py` is 1.0 and has not been verified against the MIMIC-IV-ECG documentation; if the interval columns are sample indices at 500 Hz it must be 2.0. `load_tabular` has not been tested against a database.
+- `UNIT_MS` (brief 001, `tabular.py`) is 1.0 and has not been verified against the MIMIC-IV-ECG documentation; if the interval columns are sample indices at 500 Hz it must be 2.0.
 
 ## Full-data extension points
 1. Add `machine_measurements` and `ecg_diagnosis` tables to `sql/schema.sql`.
