@@ -1,6 +1,7 @@
 .env
 *mysql-password*
 data/
+reports/
 *.csv
 *.csv.gz
 *.dat

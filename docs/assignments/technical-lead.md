@@ -15,10 +15,9 @@ access is approved, the real analysis table can be built and fed to their finish
 - [ ] Post the team message pointing to `docs/assignments/README.md`.
 
 ## 2. Settle the interval unit (blocks trusting the Task 001 features)
-- [ ] From the MIMIC-IV-ECG documentation, confirm whether `p_onset`, `p_end`, `qrs_onset`, `qrs_end`, `t_end` and
-      `rr_interval` in `machine_measurements` are milliseconds or sample numbers at 500 Hz.
-- [ ] Record the answer and the source in `docs/DATA_DICTIONARY.md`. If they are samples, change `UNIT_MS` to 2.0 in
-      `tabular.py` after Task 001 merges (one-line change, with a test update by me).
+- [x] Resolved: the MIMIC-IV-ECG `machine_measurements_data_dictionary.csv` lists `rr_interval`, `p_onset`, `p_end`,
+      `qrs_onset`, `qrs_end`, `t_end` in milliseconds and the axes in degrees. `UNIT_MS = 1.0` stands.
+- [x] Recorded in `docs/DATA_DICTIONARY.md`.
 
 ## 3. Cohort readiness (synthetic tests only until access)
 - [ ] Add edge-case tests for `cohort.match_controls`: no cases, one case, a case with no eligible controls, fewer

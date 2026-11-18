@@ -14,7 +14,7 @@ from pathlib import PurePosixPath
 MAX_BYTES = 1_000_000
 BAD_SUFFIXES = (".csv", ".csv.gz", ".tsv", ".dat", ".hea", ".zip", ".gz", ".parquet", ".dump", ".bak", ".db", ".sqlite")
 BAD_NAMES = {".env"}
-BAD_DIRS = {"data"}
+BAD_DIRS = {"data", "reports"}
 SECRET_PATTERNS = [
     (re.compile(r"ghp_[A-Za-z0-9]{30,}"), "GitHub token"),
     (re.compile(r"github_pat_[A-Za-z0-9_]{20,}"), "GitHub fine-grained token"),
@@ -33,7 +33,7 @@ def bad_paths(paths: list[str]) -> list[str]:
         elif pp.name in BAD_NAMES:
             problems.append(f"{p}: environment file must not be committed")
         elif any(part in BAD_DIRS for part in pp.parts[:-1]):
-            problems.append(f"{p}: files under data/ must not be committed")
+            problems.append(f"{p}: files under data/ or reports/ must not be committed")
         elif low.endswith(BAD_SUFFIXES):
             problems.append(f"{p}: data or archive file type is not allowed")
     return problems

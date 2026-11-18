@@ -16,8 +16,8 @@ Do not create or change any other file.
 from tremor.analysis_table import DEMOGRAPHIC_COLS, ECG_FEATURE_COLS, FLAG_COLS, ID_COLS
 from tremor.db import fetch_df, render
 
-UNIT_MS = 1.0   # milliseconds per unit of the interval columns. UNVERIFIED: if MIMIC-IV-ECG stores onsets and
-                # ends as sample numbers at 500 Hz, this must be 2.0. Keep this the only place the unit appears.
+UNIT_MS = 1.0   # milliseconds per unit of the interval columns. Verified: the MIMIC-IV-ECG data dictionary lists
+                # the interval columns in milliseconds and the axes in degrees. Keep this the only place the unit appears.
 
 PLAUSIBLE = {"heart_rate_bpm": (20, 250), "pr_ms": (60, 400), "p_duration_ms": (20, 250),
              "qrs_ms": (40, 250), "qt_ms": (200, 700), "qtc_bazett_ms": (250, 700)}
