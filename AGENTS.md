@@ -8,7 +8,9 @@ features (3 to 12 Hz). Course group project, MS Health Informatics, IU Indianapo
 1. **Never ask the user to paste real MIMIC data into a chat.** No rows, no patient IDs, no
    waveforms, no screenshots of query results from credentialed tables. See `docs/DATA_GOVERNANCE.md`.
    Work from the schema, column names, and the synthetic examples in `docs/DATA_DICTIONARY.md`.
-2. Never commit data, `.env`, credentials (including `*mysql-password*` files), or files under `data/`. Never open, print or paste a credentials file.
+   Also never send real-data outputs, or error messages from real-data runs, to any third-party LLM or online
+   service; local models only (see `docs/DATA_GOVERNANCE.md`).
+2. Never commit data, `.env`, credentials (including `*mysql-password*` files), or files under `data/` or `reports/`. Never open, print or paste a credentials file.
 3. Do not invent clinical claims. This is a research exercise, not a diagnostic tool.
 4. Split train/test by **patient**, never by ECG row. One ECG per patient in the cohort.
 5. No em dashes in prose or comments (team style).
@@ -42,7 +44,8 @@ Python 3.11+, MySQL 8, `mysql-connector-python`, pandas, numpy, scipy, wfdb, sci
 | Database login, `query()`, troubleshooting | `docs/DB_CONNECTION.md`, `notebooks/01_connect.ipynb` |
 | Server setup and data loading | `docs/BOOTSTRAP.md`, `notebooks/00_setup.ipynb` |
 | PR checks and branch protection | `docs/PR_REVIEW.md` |
-| Interim tasks (pick one, claim it on GitHub Issues) | `docs/assignments/README.md` |
+| Phase 2 work: issues, pull request steps, tools, real-data rules | `docs/assignments/PHASE2.md` |
+| Interim tasks (history; Phase 2 issues replace them) | `docs/assignments/README.md` |
 | The analysis table and its synthetic version | `docs/ANALYSIS_TABLE.md`, `src/tremor/analysis_table.py`, `src/tremor/synthetic.py` |
 | Git branches, commits, pull requests | `docs/GIT_STRATEGY.md` |
 | Steps to finish and blockers | `docs/COMPLETION_PLAN.md` |
@@ -72,6 +75,14 @@ python tools/llm_bundle.py docs/briefs/002-stats.md   # one-file prompt for any 
   `tremor.synthetic.make_analysis_table()`.
 - Acceptance tests in `tests/` define done for each brief. Never edit a test to make it pass; change the code.
 
+## Working from a GitHub issue (people and coding agents)
+From Phase 2 on, every task is a GitHub issue. Given an issue number: read it in full (`gh issue view N`), do its
+Steps, create or change only the files it lists, never edit a test unless the issue says so, and run every command
+under Checks until each gives its expected result. Then follow its "Open a pull request" section exactly: a draft
+pull request whose description starts with `Closes #N`, with no AI attribution lines. Never merge: Braxton reviews
+and merges every pull request. Coding agents never run real-data steps; a person runs those on the JupyterHub.
+
 ## Status
-Waiting for PhysioNet credentialed access. Demo data is loaded in the shared database (`demo_` tables). Interim work
-runs on the synthetic analysis table; see `docs/assignments/README.md`.
+Credentialed data approved. Phase 2 in progress: build the real dataset, then run the analysis on the real analysis
+table through `tremor.run_analysis`. All work is tracked as GitHub issues (milestones Phase 2A to 2C); see
+`docs/assignments/PHASE2.md`.

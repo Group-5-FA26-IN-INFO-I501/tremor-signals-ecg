@@ -1,18 +1,22 @@
+Closes #
+
+<!--
+Every pull request comes from an issue. Follow that issue's "Open a pull request" section.
+Open it as a draft, mark it ready when pr-check is green, and never merge it yourself: Braxton reviews and merges.
+-->
+
 ## What this changes
-<!-- One or two sentences. Which brief or task card? -->
+<!-- One or two sentences in your own words. -->
 
-Closes #<!-- issue number -->
-
-## How I checked it
-- [ ] `pytest -q` passes locally (no "failed"; paste the last line below)
-- [ ] I did not edit any test to make it pass
-- [ ] I created or changed only the files my task card lists
-- [ ] I added or updated a test for changed behavior
-- [ ] I updated the matching file in `docs/`
+## Checks run (last line of each; offline or --synthetic output only)
+- `pytest -q`:
+- `python tools/check_no_data.py --base origin/main`:
+- The issue's other checks:
 
 ## Data safety (required)
-- [ ] This PR contains no patient data, no query output and no screenshots of real records
-- [ ] This PR contains no `.env`, passwords or tokens
-- [ ] If an AI tool helped, I gave it code and schema only, never real data
+- [ ] No patient data, query output, or real-data results (tables, numbers, figures, screenshots, error messages)
+- [ ] No credentials, `.env`, or `*mysql-password*` files, and nothing under `data/` or `reports/`
+- [ ] Any AI tool saw only briefs, code, and synthetic data
 
 ## Notes for the reviewer
+<!-- Anything you were unsure about, or a decision the issue asked you to confirm. -->

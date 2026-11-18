@@ -36,6 +36,11 @@ Only schemas and synthetic examples live here. Never add real patient rows.
 | ecg_diagnosis | Ext-ICD `records_w_diag_icd10.csv` | Split list columns (e.g. all_diag_all) to one row per (study_id, icd_code, source) |
 | ecg_context | Ext-ICD | ed_stay_id, hosp_hadm_id, ecg_taken_in_ed, ecg_taken_in_hosp, gender, age, dod |
 
+### Machine measurement units
+From the MIMIC-IV-ECG `machine_measurements_data_dictionary.csv`: `rr_interval`, `p_onset`, `p_end`, `qrs_onset`,
+`qrs_end` and `t_end` are in milliseconds; `p_axis`, `qrs_axis` and `t_axis` are in degrees. `tabular.UNIT_MS` is
+therefore 1.0.
+
 ## Synthetic example rows (made up)
 ```
 patients:        (900001, 'M', 71, 2150, '2146 - 2148', NULL)

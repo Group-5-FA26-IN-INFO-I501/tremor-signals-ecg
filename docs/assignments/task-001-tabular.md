@@ -54,8 +54,8 @@ Ask your LLM to explain them using your file:
 - Why impossible values (for example a QRS of 400 ms, or a placeholder 29999) become missing instead of errors.
 - What Bazett's QTc correction does and why QT is corrected for heart rate.
 - Why the report flags are "automated reads" and not diagnoses.
-- The open question in `UNIT_MS`: whether MIMIC stores the timings in milliseconds or in samples. The technical
-  lead is checking this. Your code only needs that one constant changed if the answer is "samples".
+- Why `UNIT_MS` is 1.0: the MIMIC-IV-ECG data dictionary lists the timings in milliseconds (this was checked
+  against the documentation), so no conversion is needed.
 
 ## Not part of this task
 Database loading, the cohort, the models and the figures are other tasks. If something you need seems missing,

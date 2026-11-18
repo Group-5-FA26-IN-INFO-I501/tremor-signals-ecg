@@ -1,5 +1,8 @@
 # Tasks and Ownership
 
+From Phase 2 on, GitHub issues are the task tracker (milestones Phase 2A to 2C, labels by type and level; see
+`docs/assignments/PHASE2.md`). This file keeps the history.
+
 Owner names are placeholders. Update status as work moves. Tasks 14 to 19 are claimed by assigning yourself on their
 GitHub issue (see `docs/assignments/README.md`); the issue assignee is the owner.
 

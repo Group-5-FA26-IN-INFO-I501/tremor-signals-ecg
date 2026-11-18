@@ -40,3 +40,12 @@ On the course hub the group shares one database, `I501_Fall2026_rshirad_group05_
 database can read every table in it. Do not load credentialed tables until either every person with access (group
 members, and any instructor, TA or admin account with rights on the database) is credentialed and has signed the DUA,
 or an admin has restricted the `prod_*` tables to credentialed accounts with table-level grants (example in `sql/grants.sql`).
+
+## Real data and LLMs
+PhysioNet's guidance on using MIMIC with LLMs and online services (September 2025,
+https://physionet.org/news/post/llm-responsible-use/) states that the Credentialed Data Use Agreement prohibits
+sharing access to the data with third parties, including through APIs and online platforms. A service may only be
+used if it has zero data retention, does not train on the data, and has no human review; locally deployed models
+are strongly recommended. Team rule: chat LLMs and coding agents only ever see briefs, code, and synthetic data.
+Never give them real-data tables, numbers, figures, screenshots, or error messages from real-data runs. All shared
+tables suppress counts from 1 to 10 as "<11". See `docs/assignments/PHASE2.md`.
