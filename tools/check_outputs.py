@@ -163,7 +163,8 @@ def main(argv: list[str] | None = None) -> int:
         for p in problems:
             print("  - " + p)
         return 1
-    print(f"ok: {', '.join(parts)} outputs look right ({n_files} file{"s" if n_files != 1 else ""} checked under {root})")
+    plural = "s" if n_files != 1 else ""
+    print(f"ok: {', '.join(parts)} outputs look right ({n_files} file{plural} checked under {root})")
     return 0
 
 
