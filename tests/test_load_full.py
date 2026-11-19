@@ -39,9 +39,10 @@ def test_explode_dedupes_and_tags_source():
     }
 
 
-def test_env_database_names(monkeypatch):
+def test_env_database_names(monkeypatch, tmp_path):
     monkeypatch.delenv("MYSQL_DATABASE_DEMO", raising=False)
     monkeypatch.delenv("MYSQL_DATABASE_PROD", raising=False)
+    monkeypatch.setenv("MYSQL_CREDENTIALS_FILE", str(tmp_path / "none"))   # ignore any real class credentials file
     assert database_name("demo") == "tremor_demo"
     assert database_name("prod") == "tremor_prod"
     monkeypatch.setenv("TREMOR_ENV", "prod")
