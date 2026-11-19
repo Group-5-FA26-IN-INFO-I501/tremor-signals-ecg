@@ -9,7 +9,7 @@ request.
 
 | Milestone | Target | What happens |
 |---|---|---|
-| Phase 2A: Build and refine the dataset | Sun Nov 22 | Modules M01 to M08 (from the briefs, synthetic data only) and data pipeline D01 to D06 (real data). |
+| Phase 2A: Build and refine the dataset | Sun Nov 22 | Modules M01 to M09 (from the briefs, synthetic data only) and data pipeline D01 to D06 (real data). |
 | Phase 2B: Analysis on real data | Sun Nov 29 (Thanksgiving Thu Nov 26) | Analysis runs R01 to R04: run finished code on the real table and write up the results. |
 | Phase 2C: Write-up | Sat Dec 5 | Writing W01 to W04: report, slides, rehearsal, runbook. W01 can start now. |
 
