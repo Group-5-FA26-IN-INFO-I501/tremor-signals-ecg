@@ -284,6 +284,23 @@ ISSUES: list[dict] = [
            tryit="python -m tremor.model_checks --synthetic --n-resamples 200", part="checks",
            expected="Five CSV files in `reports/results/`. `auc_ci.csv` has 4 rows and `auc_difference.csv` 2 rows. "
                     "On the synthetic data the tremor features rank near the top of the permutation importance."),
+    module("M09", "Add the distribution summary (mean, SD, percentiles, skewness, kurtosis)",
+           "docs/briefs/009-distribution.md", "src/tremor/distribution.py", "tests/test_distribution.py", 11,
+           "distribution",
+           "Describe the shape of each continuous variable by group: mean, standard deviation, 5th and 95th "
+           "percentiles, skewness and excess kurtosis, with a flag for strongly skewed variables. This documents in "
+           "the Methods why the main comparisons use medians and Mann-Whitney U, and gives mean and SD for "
+           "near-symmetric variables such as age. It never reports a minimum or maximum (on real data those are "
+           "single patients' values), and it reports only `n` for groups with fewer than 11 values.",
+           [PANDAS, NUMPY, ("scipy (`scipy.stats`)", "`skew` and `kurtosis` with `bias=False`"), CHECKER],
+           "starter", "1 to 2 hours", [], "nothing",
+           tryit="python -m tremor.distribution --synthetic", part="distribution",
+           expected="`distribution.csv` has 28 rows (14 variables x 2 groups, control first). On the synthetic table "
+                    "age is about 75 with SD about 9 in both groups and no ECG interval is flagged `skewed`, while "
+                    "`tremor_band_power_median` is flagged in both groups (skewness about 1.6 in controls) and "
+                    "`tremor_rel_power_max` in cases has excess kurtosis far above 0. That is the pattern the Methods "
+                    "sentence describes: intervals roughly symmetric, tremor power right-skewed. Synthetic numbers "
+                    "are fake: never report them."),
 ]
 
 ISSUES += [

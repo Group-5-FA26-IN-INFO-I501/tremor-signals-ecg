@@ -50,6 +50,11 @@ CONTRACT: dict[str, list[tuple[str, list[str] | None, dict]]] = {
                                             "p_value", "odds_ratio", "p_adjusted", "significant"],
          {"unit": ["p_value", "p_adjusted"], "pct": ["case_pct", "control_pct"]}),
     ],
+    "distribution": [
+        ("tables/distribution.csv", ["variable", "group", "n", "mean", "sd", "p05", "p95", "skewness",
+                                     "excess_kurtosis", "skewed"],
+         {"counts": ["n"], "ci": [("p05", "p95")]}),
+    ],
     "effects": [
         ("tables/effect_sizes.csv", ["variable", "case_n", "control_n", "case_median", "control_median",
                                      "median_difference", "ci_low", "ci_high", "ci_excludes_zero"],

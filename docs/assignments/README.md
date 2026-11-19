@@ -1,7 +1,7 @@
 # Interim Tasks (while we wait for PhysioNet approval)
 
 > **Phase 2 has started: the credentialed data is approved.** All new work is on the GitHub Issues tab as
-> Phase 2 issues (M01 to M08, D01 to D06, R01 to R04, W01 to W04). Pick any open issue whose blockers are closed and
+> Phase 2 issues (M01 to M09, D01 to D06, R01 to R04, W01 to W04). Pick any open issue whose blockers are closed and
 > assign yourself. `PHASE2.md` explains how to pick an issue, how to open a pull request, the tools, and the
 > real-data rules. The task cards below are the interim tasks; Phase 2 issues M01 to M05 and W01 replace them.
 
