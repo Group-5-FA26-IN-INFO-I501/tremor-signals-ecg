@@ -9,6 +9,10 @@
 - Matched to each case on sex exactly and age within 5 years; up to 3 controls per case, without replacement.
 - Same ECG setting (ED or hospital) as the case in full mode.
 
+## Missing sex or age (cases and controls)
+- ECGs with no recorded sex or no recorded age are dropped before matching (team decision, Nov 2026). They cannot
+  be matched on sex or on the age window. `cohort.py` prints how many it drops of each, for the cohort flow in the report.
+
 ## Exclusions (full mode, not yet implemented)
 - Pacemaker or paced rhythm codes and machine-report flags.
 - Missing or flat leads, or recordings shorter than 10 s.
