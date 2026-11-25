@@ -68,3 +68,14 @@ def record_features(record_path: str, pn_dir: str | None = None) -> dict[str, di
         rec = wfdb.rdrecord(record_path)
     sig = np.nan_to_num(rec.p_signal)
     return lead_features(sig, rec.fs, list(rec.sig_name))
+
+
+def local_record_features(local_root: str, rel_path: str) -> dict[str, dict]:
+    """Per-lead tremor features for one record read from a local WFDB copy (no network).
+
+    local_root: the folder that holds the downloaded ``files/...`` tree.
+    rel_path:   the record path from ecg_records, e.g. ``files/p1000/p10000032/s40689238/40689238``.
+    """
+    from pathlib import Path
+
+    return record_features(str(Path(local_root) / rel_path), pn_dir=None)
