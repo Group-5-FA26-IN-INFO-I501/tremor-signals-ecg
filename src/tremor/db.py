@@ -33,7 +33,7 @@ DEFAULT_DBS = {"demo": "tremor_demo", "prod": "tremor_prod"}
 SCHEMA_FILES = ("schema.sql", "schema_full.sql")  # applied to BOTH environments for parity
 TABLES = (
     "patients", "admissions", "diagnoses_icd", "ecg_records", "machine_measurements",
-    "ecg_context", "ecg_diagnosis", "cohort", "tremor_features",
+    "ecg_context", "ecg_diagnosis", "cohort", "tremor_features", "analysis_table",
 )
 
 # credentials-file keys (compared after lowercasing and dropping non-alphanumerics) -> setting
