@@ -49,6 +49,36 @@ CREATE TABLE IF NOT EXISTS {ecg_context} (
   INDEX idx_ctx_subject (subject_id)
 );
 
+-- The one-row-per-patient analysis table, built by tremor.build_table (credentialed)
+CREATE TABLE IF NOT EXISTS {analysis_table} (
+  subject_id INT,
+  study_id INT,
+  match_group INT,
+  label TINYINT,
+  age DOUBLE,
+  sex_male DOUBLE,
+  heart_rate_bpm DOUBLE,
+  pr_ms DOUBLE,
+  p_duration_ms DOUBLE,
+  qrs_ms DOUBLE,
+  qt_ms DOUBLE,
+  qtc_bazett_ms DOUBLE,
+  p_axis DOUBLE,
+  qrs_axis DOUBLE,
+  t_axis DOUBLE,
+  flag_pacemaker TINYINT,
+  flag_atrial_fibrillation TINYINT,
+  flag_bundle_branch_block TINYINT,
+  flag_prolonged_qt TINYINT,
+  flag_ventricular_hypertrophy TINYINT,
+  tremor_band_power_median DOUBLE,
+  tremor_rel_power_median DOUBLE,
+  tremor_rel_power_max DOUBLE,
+  tremor_peak_freq_median DOUBLE,
+  tremor_n_leads INT,
+  PRIMARY KEY (study_id)
+);
+
 -- Diagnosis lists from Ext-ICD split to one code per row (credentialed)
 CREATE TABLE IF NOT EXISTS {ecg_diagnosis} (
   study_id   INT NOT NULL,
