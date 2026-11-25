@@ -44,7 +44,7 @@ def test_parts_list():
 def test_part_output_passes_check_outputs(part, synth):
     for module in REQUIRES[part]:
         pytest.importorskip(module)
-    from tools import check_outputs as co
+    import check_outputs as co
     _, root = synth
     ra.run_part(part, "prod", root)
     problems = co.check_part(Path(root), part, suppression=True)
