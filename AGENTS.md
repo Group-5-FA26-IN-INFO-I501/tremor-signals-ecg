@@ -83,6 +83,7 @@ pull request whose description starts with `Closes #N`, with no AI attribution l
 and merges every pull request. Coding agents never run real-data steps; a person runs those on the JupyterHub.
 
 ## Status
-Credentialed data approved. Phase 2 in progress: build the real dataset, then run the analysis on the real analysis
-table through `tremor.run_analysis`. All work is tracked as GitHub issues (milestones Phase 2A to 2C); see
-`docs/assignments/PHASE2.md`.
+Phase 2 analysis complete. The real analysis table is built and validated, and `tremor.run_analysis` produces
+all parts (`quality`, `stats`, `effects`, `distribution`, `models`, `checks`, `figures`). To reproduce the results
+from an empty server, follow `docs/RUNBOOK.md`. All work is tracked as GitHub issues (milestones Phase 2A to 2C);
+see `docs/assignments/PHASE2.md`.

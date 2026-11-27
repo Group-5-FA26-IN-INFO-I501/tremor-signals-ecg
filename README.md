@@ -3,18 +3,20 @@
 Binary classification: Parkinson's disease (ICD-10 G20, ICD-9 332.0) vs matched controls,
 using (a) tabular ECG measurements and (b) tremor-band (3 to 12 Hz) features from the waveform.
 
-This scaffold runs on the **open demo data** so the code can be built before PhysioNet
-credentialing finishes. Results from the demo are for testing code only.
+Phase 2 is complete on the credentialed data: the real analysis table is built and validated, and
+`python3 -m tremor.run_analysis --env prod --part all` produces every analysis table, result and figure.
+`docs/RUNBOOK.md` gives the exact order from an empty server to those outputs. The open demo data still
+works for testing code without credentials; demo results are never findings.
 
 ## Setup
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export PYTHONPATH=src
 # Database login: on the course Jupyter hub, keep your class credentials file (e.g. braxphil-mysql-password)
 # in your home folder and it is found automatically. Elsewhere: cp .env.example .env and fill it in.
 # On the hub, also set the shared group database in .env (two lines, see docs/DB_CONNECTION.md).
-# Details: docs/DB_CONNECTION.md. Check it with:  python -m tremor.dbinfo
+# Details: docs/DB_CONNECTION.md. Check it with:  python3 -m tremor.dbinfo
 ```
 
 ## Two environments with identical tables
@@ -29,26 +31,30 @@ pass `--env demo|prod` or set `TREMOR_ENV`. On the course hub the group has ONE 
 With two databases there is no prefix. Write SQL with `{patients}`-style placeholders. See `docs/DB_CONNECTION.md`.
 
 ## Run
+The exact order, with the expected output line and duration of each step, is in `docs/RUNBOOK.md`.
+Short version (credentialed members, on the JupyterHub):
 ```bash
-python -m tremor.init_db --env both          # create the tables for both environments
-python -m tremor.bootstrap                   # one command: check, init, demo load, cohort, summary (see docs/BOOTSTRAP.md)
-python -m tremor.download                    # demo files with SHA256 check
-python -m tremor.load_demo                   # demo CSVs -> demo environment
-python -m tremor.cohort --env demo           # may be empty on the 100-patient demo
-python -m tremor.run_demo --env demo --limit 20 --all-ecgs
+export PYTHONPATH=src
+python3 -m tremor.bootstrap --steps check init summary --env both  # check login, create tables
+python3 -m tremor.bootstrap --steps prod summary --env prod --confirm-credentialed  # load prod tables
+python3 -m tremor.cohort --env prod                                # matched cohort
+# download the cohort waveforms (RUNBOOK step 4), then:
+python3 -m tremor.run_demo --env prod --local-dir data/mimic-iv-ecg --limit 100000
+python3 -m tremor.build_table --env prod                           # one row per patient
+python3 -m tremor.run_analysis --env prod --part all               # all analysis outputs
+python3 tools/check_outputs.py --root reports/real --part all      # output contract check
 
-# Full data (credentialed members; download files into data/mimic-iv-ecg/ and data/ecg-ext-icd/ first)
-python -m tremor.load_full --confirm-credentialed     # -> prod environment
-python -m tremor.cohort --env prod
-python -m tremor.run_demo --env prod --limit 200
+# Open demo data (no credentials)
+python3 -m tremor.bootstrap
+python3 -m tremor.run_demo --env demo --limit 20 --all-ecgs
 
 pytest                                       # offline unit tests
 ```
 
 ## Layout
 - `sql/schema.sql` tables (patients, admissions, diagnoses_icd, ecg_records, cohort, tremor_features)
-- `src/tremor/db.py` mysql-connector helper (reads the class credentials file or `.env`); `dbinfo.py`; `bootstrap.py`; `download.py`; `load_demo.py`; `cohort.py`; `features.py`; `run_demo.py`; `analysis_table.py`; `synthetic.py`
-- `docs/assignments/` interim tasks to pick from (claimed on GitHub Issues); `docs/briefs/` precise coding briefs
+- `src/tremor/` pipeline and analysis modules: database (`db.py`, `bootstrap.py`, `dbinfo.py`), loading (`download.py`, `load_demo.py`, `load_full.py`), cohort (`cohort.py`), waveforms (`features.py`, `run_demo.py`, `waveform_summary.py`), analysis table (`tabular.py`, `build_table.py`, `analysis_table.py`), analysis (`quality.py`, `stats.py`, `effect_sizes.py`, `distribution.py`, `modeling.py`, `model_checks.py`, `plots.py`, `run_analysis.py`), and `synthetic.py` for offline tests
+- `docs/RUNBOOK.md` exact run order from an empty server to the final outputs; `docs/assignments/` interim tasks (history); `docs/briefs/` coding briefs
 - `tests/` signal and matching tests using synthetic signals (no data needed)
 
 ## Data rules
@@ -56,8 +62,7 @@ Demo data is open. The credentialed tables (MIMIC-IV-ECG-Ext-ICD, MIMIC-IV) may 
 credentialed members (see docs/DATA_GOVERNANCE.md). Do not commit data (`data/` and `*.csv` are git-ignored),
 share it in team channels, or paste it into online AI tools.
 
-## Next
-The full-data tables (`machine_measurements`, `ecg_diagnosis`) and their loader exist and wait for credentialed access.
-Meanwhile the analysis modules (tabular features, tremor summary, statistics, models, figures) are built on a
-synthetic analysis table; pick a task in `docs/assignments/README.md`. Remaining steps and blockers:
-`docs/COMPLETION_PLAN.md`.
+## Reproducing the results
+Follow `docs/RUNBOOK.md` from an empty server. `run_analysis --part all` writes the tables, model results and
+figures under `reports/real/` (git-ignored), and `tools/check_outputs.py --part all` checks their shape without
+printing any values. Phase 2 status is in `docs/assignments/PHASE2.md`; open work stays on the GitHub Issues tab.
