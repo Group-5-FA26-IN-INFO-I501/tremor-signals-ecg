@@ -29,6 +29,12 @@ PLAUSIBLE = {
 
 REPORT_COLS = [f"report_{i}" for i in range(18)]
 
+# Validated against the real prod report vocabulary (166 distinct statements matching the
+# device and condition keywords). The include and exclude phrases cover the device and
+# condition statements and leave the look-alikes unflagged: wandering atrial pacemaker (a
+# rhythm, not a device), atrial flutter (not fibrillation), short qt interval (not prolonged
+# qt), and the "hypertrophy and/or ischemia" st-t descriptors (not a ventricular hypertrophy
+# call), while long qtc and biventricular hypertrophy are flagged. See docs/DATA_DICTIONARY.md.
 REPORT_FLAGS = {
     "pacemaker": {"include": ["paced", "pacemaker", "pacing"], "exclude": ["wandering atrial pacemaker"]},
     "atrial_fibrillation": {"include": ["atrial fibrillation", "afib"], "exclude": []},

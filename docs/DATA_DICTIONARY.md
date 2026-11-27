@@ -41,6 +41,23 @@ From the MIMIC-IV-ECG `machine_measurements_data_dictionary.csv`: `rr_interval`,
 `qrs_end` and `t_end` are in milliseconds; `p_axis`, `qrs_axis` and `t_axis` are in degrees. `tabular.UNIT_MS` is
 therefore 1.0.
 
+### Report flags
+
+The five report flags (`flag_pacemaker`, `flag_atrial_fibrillation`, `flag_bundle_branch_block`,
+`flag_prolonged_qt`, `flag_ventricular_hypertrophy`) are automated phrase matches on the machine report text
+in `report_0` to `report_17`, used for the pacemaker exclusion and for group comparison, not as diagnoses.
+The include and exclude phrases in `tabular.REPORT_FLAGS` were validated against the distinct prod report
+statements that mention the device and condition keywords. The decisions worth recording:
+
+- `pacemaker`: `wandering atrial pacemaker` is a rhythm, not a device, and is excluded so it does not drop a
+  patient from the cohort. Device statements (for example `ventricular-paced rhythm`) are matched by `paced`.
+- `atrial_fibrillation`: `atrial flutter` is not counted as fibrillation. Atrial flutter appears at moderate
+  frequency in the vocabulary, and because a tremor artifact can mimic flutter, a flutter-excluded sensitivity
+  analysis is a candidate for future work (not implemented in the current five-flag schema).
+- `prolonged_qt`: `long qtc interval` is counted; `short qt interval` is not.
+- `ventricular_hypertrophy`: explicit `ventricular hypertrophy`, `lvh`, `rvh` and `biventricular hypertrophy`
+  are counted; ambiguous `... may be due to hypertrophy and/or ischemia` st-t descriptors are not.
+
 ## Synthetic example rows (made up)
 ```
 patients:        (900001, 'M', 71, 2150, '2146 - 2148', NULL)
