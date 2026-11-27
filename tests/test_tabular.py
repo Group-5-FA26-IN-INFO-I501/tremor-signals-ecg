@@ -105,6 +105,34 @@ def test_report_flags():
     assert not out.loc[2, "flag_atrial_fibrillation"]
     assert out[FLAG_COLS].dtypes.eq(bool).all()
 
+    # Lock the include and exclude phrases against the real prod report vocabulary:
+    # each statement must raise only the flag named, and None must raise no flag.
+    vocab = [
+        ("ventricular-paced rhythm", "flag_pacemaker"),
+        ("wandering atrial pacemaker", None),           # a rhythm, not a device
+        ("atrial fibrillation with rapid ventricular response", "flag_atrial_fibrillation"),
+        ("probable atrial fibrillation", "flag_atrial_fibrillation"),
+        ("atrial flutter", None),                        # flutter is not fibrillation
+        ("atrial flutter with 2:1 av block", None),
+        ("incomplete rbbb", "flag_bundle_branch_block"),
+        ("rbbb with left anterior fascicular block", "flag_bundle_branch_block"),
+        ("incomplete left bundle branch block", "flag_bundle_branch_block"),
+        ("prolonged qt interval", "flag_prolonged_qt"),
+        ("long qtc interval", "flag_prolonged_qt"),
+        ("short qt interval", None),                     # the opposite, must not flag
+        ("left ventricular hypertrophy", "flag_ventricular_hypertrophy"),
+        ("biventricular hypertrophy", "flag_ventricular_hypertrophy"),
+        ("extensive st-t changes may be due to hypertrophy and/or ischemia", None),
+    ]
+    vrows = [{"study_id": i, "subject_id": 200 + i, "report_0": stmt} for i, (stmt, _) in enumerate(vocab)]
+    vout = tabular.flag_reports(pd.DataFrame(vrows))
+    for i, (stmt, expected) in enumerate(vocab):
+        raised = {c for c in FLAG_COLS if vout.loc[i, c]}
+        if expected is None:
+            assert not raised, f"{stmt!r} should raise no flag, raised {raised}"
+        else:
+            assert raised == {expected}, f"{stmt!r} should raise only {expected}, raised {raised}"
+
 
 def test_assemble_builds_the_tabular_part_of_the_analysis_table():
     cohort = pd.DataFrame({"subject_id": [11, 22], "study_id": [1, 2], "label": [1, 0], "match_group": [0, 0]})
