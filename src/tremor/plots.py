@@ -6,7 +6,8 @@ so they work on a headless server and still display in a notebook when the figur
 line of a cell.
 
 Figures drawn from ``tremor.synthetic`` data are placeholders, not results. Case and control
-marks differ by hatching as well as color so the figures stay readable in black and white.
+marks differ by fill as well as outline. On the model curves, feature set is carried by line
+style and model by a distinct, colorblind-safe color, so the two models are easy to tell apart.
 
 Run ``python -m tremor.plots --synthetic`` to write every figure that can be drawn before the
 modeling module is merged.
@@ -27,7 +28,9 @@ from tremor.analysis_table import LEAD_ORDER
 CASE_LABEL = "Parkinson's"
 CONTROL_LABEL = "Control"
 FEATURE_SET_STYLE = {"standard": "--", "standard_plus_tremor": "-"}  # line style per feature set
-MODEL_COLOR = {"logistic_regression": "black", "gradient_boosting": "0.55"}  # black and gray
+# Distinct, colorblind-safe colors per model (Okabe-Ito blue and vermillion); feature set is
+# still carried by line style above, so the two encodings do not collide.
+MODEL_COLOR = {"logistic_regression": "#0072B2", "gradient_boosting": "#D55E00"}
 
 # A figure file name must be a single safe path component.
 _SAFE_NAME = re.compile(r"[A-Za-z0-9_-]+")
