@@ -81,6 +81,11 @@ def test_roc_curves_one_line_per_model_and_feature_set_plus_chance():
     assert ax.get_xlim() == (0.0, 1.0) and ax.get_ylim() == (0.0, 1.0)
     labels = [t.get_text() for t in ax.get_legend().get_texts()]
     assert any("AUC 0.72" in lab for lab in labels)
+    # The two models are drawn in distinct colors (feature set stays encoded by line style).
+    line_colors = {ln.get_color() for ln in ax.lines}
+    assert plots.MODEL_COLOR["logistic_regression"] != plots.MODEL_COLOR["gradient_boosting"]
+    assert plots.MODEL_COLOR["logistic_regression"] in line_colors
+    assert plots.MODEL_COLOR["gradient_boosting"] in line_colors
 
 
 def test_calibration_one_line_per_model_and_feature_set_plus_diagonal():
