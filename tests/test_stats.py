@@ -53,12 +53,23 @@ def test_compare_continuous_mann_whitney():
     assert r["rank_biserial"] == pytest.approx(-1.0)   # every case value is below every control value
     assert r["p_adjusted"] == pytest.approx(0.1)
     assert r["significant"] == False  # noqa: E712
+    # Welch t-test on the means, a supplementary check adjusted as its own family.
+    # Means 2 vs 5, both variances 1: t = -3 / sqrt(1/3 + 1/3), Welch df = 4.
+    assert r["mean_difference"] == pytest.approx(-3.0)
+    assert r["t_statistic"] == pytest.approx(-3.6742346, rel=1e-6)
+    assert r["t_p_value"] == pytest.approx(0.0213116, rel=1e-4)
+    assert r["t_p_adjusted"] == pytest.approx(r["t_p_value"])
+    assert r["t_significant"] == True  # noqa: E712
+    assert list(stats.compare_continuous(TINY, ["x"]).columns) == [
+        "variable", "case_n", "control_n", "u_statistic", "p_value", "rank_biserial", "p_adjusted",
+        "significant", "mean_difference", "t_statistic", "t_p_value", "t_p_adjusted", "t_significant"]
 
 
 def test_compare_continuous_too_few_values_gives_nan():
     t = pd.DataFrame({"label": [1, 0, 0, 0], "x": [1.0, 2.0, 3.0, 4.0]})
     r = stats.compare_continuous(t, ["x"]).iloc[0]
     assert math.isnan(r["p_value"]) and math.isnan(r["p_adjusted"]) and r["significant"] == False  # noqa: E712
+    assert math.isnan(r["t_p_value"]) and math.isnan(r["t_p_adjusted"]) and r["t_significant"] == False  # noqa: E712
 
 
 def test_compare_categorical_small_counts_use_fisher():
