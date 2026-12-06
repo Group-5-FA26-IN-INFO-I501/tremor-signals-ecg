@@ -1,9 +1,10 @@
 """Case versus control statistics on the analysis table.
 
 Descriptive tables and comparisons for the report. Continuous variables use medians and
-interquartile ranges with Mann-Whitney U tests. Categorical variables use counts and
-percentages with Fisher's exact test or a chi-square test. All p values are adjusted with
-the Benjamini-Hochberg false discovery rate.
+interquartile ranges with Mann-Whitney U tests, the main test, plus Welch's t-test on the
+means as a supplementary check. Categorical variables use counts and percentages with
+Fisher's exact test or a chi-square test. Each family of p values is adjusted separately
+with the Benjamini-Hochberg false discovery rate.
 
 Run on the fake analysis table with:
 
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import warnings
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -101,21 +103,29 @@ def describe_categorical(table: pd.DataFrame, columns: list[str]) -> pd.DataFram
 
 
 def compare_continuous(table: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
-    """Mann-Whitney U tests for continuous variables, with Benjamini-Hochberg adjustment."""
+    """Mann-Whitney U and Welch t-tests for continuous variables, each with Benjamini-Hochberg adjustment.
+
+    Mann-Whitney U is the main test because several variables are skewed. Welch's t-test (unequal
+    variances) compares means as a supplementary check; its p values are adjusted as their own family.
+    """
     rows = []
     for column in columns:
         case_values, control_values = _case_control_values(table, column)
         case_n = int(case_values.size)
         control_n = int(control_values.size)
-        if case_n < 2 or control_n < 2:
-            u_statistic = float("nan")
-            p_value = float("nan")
-            rank_biserial = float("nan")
-        else:
+        u_statistic = p_value = rank_biserial = float("nan")
+        mean_difference = t_statistic = t_p_value = float("nan")
+        if case_n >= 2 and control_n >= 2:
             res = st.mannwhitneyu(case_values, control_values, alternative="two-sided")
             u_statistic = float(res.statistic)
             p_value = float(res.pvalue)
             rank_biserial = 2.0 * u_statistic / (case_n * control_n) - 1.0
+            mean_difference = float(case_values.mean() - control_values.mean())
+            with warnings.catch_warnings(), np.errstate(divide="ignore", invalid="ignore"):
+                warnings.simplefilter("ignore", RuntimeWarning)   # constant groups give NaN, not an error
+                t_res = st.ttest_ind(case_values, control_values, equal_var=False, alternative="two-sided")
+            t_statistic = float(t_res.statistic)
+            t_p_value = float(t_res.pvalue)
         rows.append({
             "variable": column,
             "case_n": case_n,
@@ -123,13 +133,22 @@ def compare_continuous(table: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
             "u_statistic": u_statistic,
             "p_value": p_value,
             "rank_biserial": rank_biserial,
+            "mean_difference": mean_difference,
+            "t_statistic": t_statistic,
+            "t_p_value": t_p_value,
         })
     out = pd.DataFrame(rows, columns=[
         "variable", "case_n", "control_n", "u_statistic", "p_value", "rank_biserial",
+        "mean_difference", "t_statistic", "t_p_value",
     ])
     out["p_adjusted"] = adjust_pvalues(out["p_value"].to_numpy())
     out["significant"] = (out["p_adjusted"] < ALPHA).astype(bool)
-    return out
+    out["t_p_adjusted"] = adjust_pvalues(out["t_p_value"].to_numpy())
+    out["t_significant"] = (out["t_p_adjusted"] < ALPHA).astype(bool)
+    return out[[
+        "variable", "case_n", "control_n", "u_statistic", "p_value", "rank_biserial", "p_adjusted",
+        "significant", "mean_difference", "t_statistic", "t_p_value", "t_p_adjusted", "t_significant",
+    ]]
 
 
 def compare_categorical(table: pd.DataFrame, columns: list[str]) -> pd.DataFrame:

@@ -48,7 +48,16 @@ Mann-Whitney U test for each variable:
 - `rank_biserial = 2 * U / (case_n * control_n) - 1` (positive means cases tend to have higher values).
 - If either group has fewer than 2 values: `u_statistic`, `p_value`, `rank_biserial` are NaN.
 - `p_adjusted = adjust_pvalues(p_value column)`; `significant = p_adjusted < ALPHA` (False when NaN), dtype bool.
-Columns: `variable, case_n, control_n, u_statistic, p_value, rank_biserial, p_adjusted, significant`.
+Then a supplementary Welch t-test on the means (added after the real-data run, at the instructor's suggestion):
+`st.ttest_ind(case_values, control_values, equal_var=False, alternative="two-sided")`.
+- `mean_difference = mean(cases) - mean(controls)`, `t_statistic = res.statistic`, `t_p_value = res.pvalue`.
+- Same rule for fewer than 2 values (all NaN). A constant group gives NaN, not an error.
+- `t_p_adjusted = adjust_pvalues(t_p_value column)`, adjusted as its own family, separate from the Mann-Whitney p
+  values; `t_significant = t_p_adjusted < ALPHA` (False when NaN), dtype bool.
+- Mann-Whitney stays the main test because several variables are skewed; the t-test shows whether a conclusion
+  depends on the choice of test.
+Columns: `variable, case_n, control_n, u_statistic, p_value, rank_biserial, p_adjusted, significant,
+mean_difference, t_statistic, t_p_value, t_p_adjusted, t_significant`.
 
 ## `compare_categorical(table, columns: list[str]) -> pd.DataFrame`
 Build the 2 x 2 table `[[case_yes, case_no], [control_yes, control_no]]`.
